@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draft Profissional - Copa do Mundo 2026</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0284c7;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; }
+
+        header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid var(--primary); padding-bottom: 15px; }
+        header h1 { color: var(--primary); margin-bottom: 5px; }
+
+        .control-buttons { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; }
+        .btn-system { padding: 10px 20px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; color: white; transition: opacity 0.2s; }
+        .btn-system:hover { opacity: 0.9; }
+        .btn-save { background-color: var(--success); }
+        .btn-load { background-color: var(--secondary); }
+        .btn-clear { background-color: var(--danger); }
+
+        .container { display: grid; grid-template-columns: 1fr 410px; gap: 20px; max-width: 1700px; margin: 0 auto; }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .search-panel { position: relative; top: 0; height: auto; }
+        }
+
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
+        .team-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .team-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+        .team-title { border: none; font-size: 1.1rem; font-weight: bold; color: var(--primary); width: 70%; background: transparent; padding: 2px 5px; }
+        .team-title:focus { outline: 1px dashed var(--secondary); background: #f0fdf4; }
+        .counter { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+
+        .position-group { margin-bottom: 10px; }
+        .position-label { font-size: 0.8rem; font-weight: bold; text-transform: uppercase; color: #64748b; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .slots { display: flex; flex-direction: column; gap: 4px; min-height: 25px; background: #f1f5f9; border-radius: 6px; padding: 4px; }
+        
+        .player-tag { background: #e0f2fe; border: 1px solid #bae6fd; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .remove-btn { color: var(--danger); cursor: pointer; font-weight: bold; border: none; background: none; margin-left: 8px; font-size: 1.1rem; }
+
+        /* PAINEL DE BUSCA */
+        .search-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; position: sticky; top: 20px; height: calc(100vh - 40px); display: flex; flex-direction: column; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .search-input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; font-size: 1rem; }
+        .search-input:focus { outline: 2px solid var(--secondary); }
+        
+        /* SEÇÃO DOS NOVOS FILTROS SUPERIORES */
+        .filter-section { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .filter-row { display: flex; gap: 5px; align-items: center; }
+        .filter-label { font-size: 0.75rem; font-weight: bold; color: #64748b; text-transform: uppercase; min-width: 45px; }
+        .select-country-filter { flex-grow: 1; padding: 6px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border); background: white; }
+        
+        .pos-filter-container { display: flex; gap: 4px; flex-wrap: wrap; flex-grow: 1; }
+        .btn-pos-filter { padding: 4px 10px; border: 1px solid var(--border); background: white; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: all 0.2s; color: #475569; }
+        .btn-pos-filter.active { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .btn-clear-filters { padding: 4px 8px; background: #e2e8f0; border: none; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: 500; }
+        .btn-clear-filters:hover { background: #cbd5e1; }
+
+        .player-list { overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
+        .search-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; gap: 5px; background: #fafafa; }
+        .search-item-info { display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .search-item-name { font-weight: bold; }
+        
+        .pos-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: #fff; }
+        .GOL { background-color: #e67e22; }
+        .LAT { background-color: #2980b9; }
+        .ZAG { background-color: #34495e; }
+        .MEI { background-color: #27ae60; }
+        .ATA { background-color: #c0392b; }
+
+        .search-item-meta { font-size: 0.8rem; color: #64748b; }
+        
+        .actions-area { display: flex; gap: 5px; margin-top: 5px; }
+        .select-team-dropdown { flex-grow: 1; padding: 4px; font-size: 0.85rem; border-radius: 4px; border: 1px solid var(--border); background: #fff; }
+        .add-btn { background: var(--success); color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+        
+        .disabled-player { opacity: 0.4; background: #e2e2e2; }
+        .disabled-player .add-btn, .disabled-player .select-team-dropdown { display: none; }
+        .blocked-msg { color: var(--danger); font-size: 0.75rem; font-weight: bold; text-align: right; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Draft Oficial da Copa do Mundo 2026</h1>
+    <p>16 Equipes Editáveis • Elenco de 26 Jogadores por Time • Bloqueio de Nacionalidade Ativado</p>
+</header>
+
+<div class="control-buttons">
+    <button class="btn-system btn-save" onclick="saveDraft()">💾 Salvar Progresso</button>
+    <button class="btn-system btn-load" onclick="loadDraft()">📂 Carregar Último Salvo</button>
+    <button class="btn-system btn-clear" onclick="clearDraft()">🗑️ Limpar Tudo</button>
+</div>
+
+<div class="container">
+    <div class="teams-grid" id="teamsGrid"></div>
+
+    <div class="search-panel">
+        <h3>Banco de Dados de Jogadores</h3>
+        <p style="font-size: 0.8rem; color:#64748b; margin-bottom: 10px;">Total Carregado no Sistema: <span id="totalDatabase">0</span> Atletas Reais</p>
+        
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nome do jogador...">
+        
+        <!-- SEÇÃO DE FILTROS INTELIGENTES (Design do Arquivo 1) -->
+        <div class="filter-section">
+            <div class="filter-row">
+                <span class="filter-label">País:</span>
+                <select id="countryFilter" class="select-country-filter" onchange="applyFilters()">
+                    <option value="">Todos os Países</option>
+                </select>
+            </div>
+            <div class="filter-row">
+                <span class="filter-label">Pos:</span>
+                <div class="pos-filter-container">
+                    <button class="btn-pos-filter" onclick="togglePosFilter('GOL', this)">GOL</button>
+                    <button class="btn-pos-filter" onclick="togglePosFilter('LAT', this)">LAT</button>
+                    <button class="btn-pos-filter" onclick="togglePosFilter('ZAG', this)">ZAG</button>
+                    <button class="btn-pos-filter" onclick="togglePosFilter('MEI', this)">MEI</button>
+                    <button class="btn-pos-filter" onclick="togglePosFilter('ATA', this)">ATA</button>
+                </div>
+                <button class="btn-clear-filters" onclick="resetFilters()">Limpar</button>
+            </div>
+        </div>
+
+        <div class="player-list" id="playerList"></div>
+    </div>
+</div>
+
+<script>
+    const TOTAL_TEAMS = 16;
+    const LIMITS = { GOL: 2, LAT: 4, ZAG: 4, MEI: 8, ATA: 8 };
+    const TOTAL_SLOTS = 26;
+
+    let teams = [];
+    let playersDatabase = [];
+    let selectedPosition = "";
+
+    // BANCO DE DADOS COMPLETO INTEGRADO DO ARQUIVO 2
+    function generateDatabase() {
+        const realSquads = [
+            // BRASIL
+            { name: "Alisson", country: "Brasil", pos: "GOL" },
+            { name: "Ederson", country: "Brasil", pos: "GOL" },
+            { name: "Weverton", country: "Brasil", pos: "GOL" },
+            { name: "Alex Sandro", country: "Brasil", pos: "LAT" },
+            { name: "Danilo", country: "Brasil", pos: "LAT" },
+            { name: "Douglas Santos", country: "Brasil", pos: "LAT" },
+            { name: "Wesley", country: "Brasil", pos: "LAT" },
+            { name: "Bremer", country: "Brasil", pos: "ZAG" },
+            { name: "Gabriel Magalhães", country: "Brasil", pos: "ZAG" },
+            { name: "Ibañez", country: "Brasil", pos: "ZAG" },
+            { name: "Léo Pereira", country: "Brasil", pos: "ZAG" },
+            { name: "Marquinhos", country: "Brasil", pos: "ZAG" },
+            { name: "Bruno Guimarães", country: "Brasil", pos: "MEI" },
+            { name: "Casemiro", country: "Brasil", pos: "MEI" },
+            { name: "Danilo Santos", country: "Brasil", pos: "MEI" },
+            { name: "Fabinho", country: "Brasil", pos: "MEI" },
+            { name: "Lucas Paquetá", country: "Brasil", pos: "MEI" },
+            { name: "Endrick", country: "Brasil", pos: "ATA" },
+            { name: "Gabriel Martinelli", country: "Brasil", pos: "ATA" },
+            { name: "Igor Thiago", country: "Brasil", pos: "ATA" },
+            { name: "Luiz Henrique", country: "Brasil", pos: "ATA" },
+            { name: "Matheus Cunha", country: "Brasil", pos: "ATA" },
+            { name: "Neymar", country: "Brasil", pos: "ATA" },
+            { name: "Raphinha", country: "Brasil", pos: "ATA" },
+            { name: "Rayan", country: "Brasil", pos: "ATA" },
+            { name: "Vini Jr.", country: "Brasil", pos: "ATA" },
+
+            // ARGENTINA
+            { name: "Emiliano Martínez", country: "Argentina", pos: "GOL" },
+            { name: "Gerónimo Rulli", country: "Argentina", pos: "GOL" },
+            { name: "Juan Musso", country: "Argentina", pos: "GOL" },
+            { name: "Nahuel Molina", country: "Argentina", pos: "LAT" },
+            { name: "Gonzalo Montiel", country: "Argentina", pos: "LAT" },
+            { name: "Nicolás Tagliafico", country: "Argentina", pos: "LAT" },
+            { name: "Valentín Barco", country: "Argentina", pos: "LAT" },
+            { name: "Cristian Romero", country: "Argentina", pos: "ZAG" },
+            { name: "Nicolás Otamendi", country: "Argentina", pos: "ZAG" },
+            { name: "Lisandro Martínez", country: "Argentina", pos: "ZAG" },
+            { name: "Leonardo Balerdi", country: "Argentina", pos: "ZAG" },
+            { name: "Facundo Medina", country: "Argentina", pos: "ZAG" },
+            { name: "Rodrigo De Paul", country: "Argentina", pos: "MEI" },
+            { name: "Enzo Fernández", country: "Argentina", pos: "MEI" },
+            { name: "Leandro Paredes", country: "Argentina", pos: "MEI" },
+            { name: "Alexis Mac Allister", country: "Argentina", pos: "MEI" },
+            { name: "Giovani Lo Celso", country: "Argentina", pos: "MEI" },
+            { name: "Exequiel Palacios", country: "Argentina", pos: "MEI" },
+            { name: "Thiago Almada", country: "Argentina", pos: "MEI" },
+            { name: "Nico Paz", country: "Argentina", pos: "MEI" },
+            { name: "Lionel Messi", country: "Argentina", pos: "ATA" },
+            { name: "Lautaro Martínez", country: "Argentina", pos: "ATA" },
+            { name: "Julián Álvarez", country: "Argentina", pos: "ATA" },
+            { name: "Nico González", country: "Argentina", pos: "ATA" },
+            { name: "Flaco López", country: "Argentina", pos: "ATA" },
+            { name: "Giuliano Simeone", country: "Argentina", pos: "ATA" },
+
+            // ALEMANHA
+            { name: "Oliver Baumann", country: "Alemanha", pos: "GOL" },
+            { name: "Manuel Neuer", country: "Alemanha", pos: "GOL" },
+            { name: "Alexander Nübel", country: "Alemanha", pos: "GOL" },
+            { name: "Joshua Kimmich", country: "Alemanha", pos: "LAT" },
+            { name: "Nathaniel Brown", country: "Alemanha", pos: "LAT" },
+            { name: "David Raum", country: "Alemanha", pos: "LAT" },
+            { name: "Waldemar Anton", country: "Alemanha", pos: "ZAG" },
+            { name: "Antonio Rüdiger", country: "Alemanha", pos: "ZAG" },
+            { name: "Nico Schlotterbeck", country: "Alemanha", pos: "ZAG" },
+            { name: "Jonathan Tah", country: "Alemanha", pos: "ZAG" },
+            { name: "Malick Thiaw", country: "Alemanha", pos: "ZAG" },
+            { name: "Pascal Groß", country: "Alemanha", pos: "MEI" },
+            { name: "Felix Nmecha", country: "Alemanha", pos: "MEI" },
+            { name: "Aleksandar Pavlovic", country: "Alemanha", pos: "MEI" },
+            { name: "Angelo Stiller", country: "Alemanha", pos: "MEI" },
+            { name: "Nadiem Amiri", country: "Alemanha", pos: "MEI" },
+            { name: "Leon Goretzka", country: "Alemanha", pos: "MEI" },
+            { name: "Lennart Karl", country: "Alemanha", pos: "MEI" },
+            { name: "Jamal Musiala", country: "Alemanha", pos: "MEI" },
+            { name: "Florian Wirtz", country: "Alemanha", pos: "MEI" },
+            { name: "Maximilian Beier", country: "Alemanha", pos: "ATA" },
+            { name: "Kai Havertz", country: "Alemanha", pos: "ATA" },
+            { name: "Jamie Leweling", country: "Alemanha", pos: "ATA" },
+            { name: "Leroy Sané", country: "Alemanha", pos: "ATA" },
+            { name: "Deniz Undav", country: "Alemanha", pos: "ATA" },
+            { name: "Nick Woltemade", country: "Alemanha", pos: "ATA" },
+
+            // EUA
+            { name: "Chris Brady", country: "EUA", pos: "GOL" },
+            { name: "Matt Freese", country: "EUA", pos: "GOL" },
+            { name: "Matt Turner", country: "EUA", pos: "GOL" },
+            { name: "Alex Freeman", country: "EUA", pos: "LAT" },
+            { name: "Antonee Robinson", country: "EUA", pos: "LAT" },
+            { name: "Sergiño Dest", country: "EUA", pos: "LAT" },
+            { name: "Joe Scally", country: "EUA", pos: "LAT" },
+            { name: "Auston Trusty", country: "EUA", pos: "ZAG" },
+            { name: "Chris Richards", country: "EUA", pos: "ZAG" },
+            { name: "Mark McKenzie", country: "EUA", pos: "ZAG" },
+            { name: "Max Arfsten", country: "EUA", pos: "ZAG" },
+            { name: "Tim Ream", country: "EUA", pos: "ZAG" },
+            { name: "Miles Robinson", country: "EUA", pos: "ZAG" },
+            { name: "Tyler Adams", country: "EUA", pos: "MEI" },
+            { name: "Sebastian Berhalter", country: "EUA", pos: "MEI" },
+            { name: "Weston McKennie", country: "EUA", pos: "MEI" },
+            { name: "Cristian Roldan", country: "EUA", pos: "MEI" },
+            { name: "Brenden Aaronson", country: "EUA", pos: "MEI" },
+            { name: "Gio Reyna", country: "EUA", pos: "MEI" },
+            { name: "Malik Tillman", country: "EUA", pos: "MEI" },
+            { name: "Folarin Balogun", country: "EUA", pos: "ATA" },
+            { name: "Ricardo Pepi", country: "EUA", pos: "ATA" },
+            { name: "Haji Wright", country: "EUA", pos: "ATA" },
+            { name: "Christian Pulisic", country: "EUA", pos: "ATA" },
+            { name: "Tim Weah", country: "EUA", pos: "ATA" },
+            { name: "Alejandro Zendejas", country: "EUA", pos: "ATA" },
+
+            // MÉXICO
+            { name: "Carlos Acevedo", country: "México", pos: "GOL" },
+            { name: "Guillermo Ochoa", country: "México", pos: "GOL" },
+            { name: "Raúl Rangel", country: "México", pos: "GOL" },
+            { name: "Jesús Gallardo", country: "México", pos: "LAT" },
+            { name: "Jorge Sánchez", country: "México", pos: "LAT" },
+            { name: "Mateo Chávez", country: "México", pos: "LAT" },
+            { name: "César Montes", country: "México", pos: "ZAG" },
+            { name: "Edson Álvarez", country: "México", pos: "ZAG" },
+            { name: "Israel Reyes", country: "México", pos: "ZAG" },
+            { name: "Johan Vásquez", country: "México", pos: "ZAG" },
+            { name: "Álvaro Fidalgo", country: "México", pos: "MEI" },
+            { name: "Brian Gutiérrez", country: "México", pos: "MEI" },
+            { name: "César Huerta", country: "México", pos: "MEI" },
+            { name: "Erik Lira", country: "México", pos: "MEI" },
+            { name: "Gilberto Mora", country: "México", pos: "MEI" },
+            { name: "Luis Chávez", country: "México", pos: "MEI" },
+            { name: "Luis Romo", country: "México", pos: "MEI" },
+            { name: "Obed Vargas", country: "México", pos: "MEI" },
+            { name: "Orbelín Pineda", country: "México", pos: "MEI" },
+            { name: "Roberto Alvarado", country: "México", pos: "MEI" },
+            { name: "Alexis Vega", country: "México", pos: "ATA" },
+            { name: "Armando González", country: "México", pos: "ATA" },
+            { name: "Guillermo Martínez", country: "México", pos: "ATA" },
+            { name: "Julián Quiñones", country: "México", pos: "ATA" },
+            { name: "Raúl Jiménez", country: "México", pos: "ATA" },
+            { name: "Santiago Giménez", country: "México", pos: "ATA" },
+
+            // CANADÁ
+            { name: "Dayne St. Clair", country: "Canadá", pos: "GOL" },
+            { name: "Maxime Crépeau", country: "Canadá", pos: "GOL" },
+            { name: "Owen Goodman", country: "Canadá", pos: "GOL" },
+            { name: "Alphonso Davies", country: "Canadá", pos: "ZAG" },
+            { name: "Alistair Johnston", country: "Canadá", pos: "ZAG" },
+            { name: "Derek Cornelius", country: "Canadá", pos: "ZAG" },
+            { name: "Richie Laryea", country: "Canadá", pos: "ZAG" },
+            { name: "Niko Sigur", country: "Canadá", pos: "ZAG" },
+            { name: "Joel Waterman", country: "Canadá", pos: "ZAG" },
+            { name: "Luc de Fougerolles", country: "Canadá", pos: "ZAG" },
+            { name: "Moise Bombito", country: "Canadá", pos: "ZAG" },
+            { name: "Alfie Jones", country: "Canadá", pos: "ZAG" },
+            { name: "Stephen Eustáquio", country: "Canadá", pos: "MEI" },
+            { name: "Ismael Koné", country: "Canadá", pos: "MEI" },
+            { name: "Tajon Buchanan", country: "Canadá", pos: "MEI" },
+            { name: "Mathieu Choinière", country: "Canadá", pos: "MEI" },
+            { name: "Ali Ahmed", country: "Canadá", pos: "MEI" },
+            { name: "Nathan Saliba", country: "Canadá", pos: "MEI" },
+            { name: "Liam Millar", country: "Canadá", pos: "MEI" },
+            { name: "Marcelo Flores", country: "Canadá", pos: "MEI" },
+            { name: "Jacob Shaffelburg", country: "Canadá", pos: "MEI" },
+            { name: "Jonathan Osorio", country: "Canadá", pos: "MEI" },
+            { name: "Jonathan David", country: "Canadá", pos: "ATA" },
+            { name: "Cyle Larin", country: "Canadá", pos: "ATA" },
+            { name: "Tani Oluwaseyi", country: "Canadá", pos: "ATA" },
+            { name: "Promise David", country: "Canadá", pos: "ATA" },
+
+            // CURAÇAO
+            { name: "Tyrick Bodak", country: "Curaçao", pos: "GOL" },
+            { name: "Trevor Doornbusch", country: "Curaçao", pos: "GOL" },
+            { name: "Eloy Room", country: "Curaçao", pos: "GOL" },
+            { name: "Riechedly Bazoer", country: "Curaçao", pos: "ZAG" },
+            { name: "Joshua Brenet", country: "Curaçao", pos: "ZAG" },
+            { name: "Roshon Van Eijma", country: "Curaçao", pos: "ZAG" },
+            { name: "Sherel Floranus", country: "Curaçao", pos: "ZAG" },
+            { name: "Deveron Fonville", country: "Curaçao", pos: "ZAG" },
+            { name: "Jurien Gaari", country: "Curaçao", pos: "ZAG" },
+            { name: "Armando Obispo", country: "Curaçao", pos: "ZAG" },
+            { name: "Shurandy Sambo", country: "Curaçao", pos: "ZAG" },
+            { name: "Juninho Bacuna", country: "Curaçao", pos: "MEI" },
+            { name: "Leandro Bacuna", country: "Curaçao", pos: "MEI" },
+            { name: "Livano Comenencia", country: "Curaçao", pos: "MEI" },
+            { name: "Kevin Felida", country: "Curaçao", pos: "MEI" },
+            { name: "AR'Jany Martha", country: "Curaçao", pos: "MEI" },
+            { name: "Tyrese Noslin", country: "Curaçao", pos: "MEI" },
+            { name: "Godfried Roemeratoe", country: "Curaçao", pos: "MEI" },
+            { name: "Jeremy Antonisse", country: "Curaçao", pos: "ATA" },
+            { name: "Tahith Chong", country: "Curaçao", pos: "ATA" },
+            { name: "Kenji Gorré", country: "Curaçao", pos: "ATA" },
+            { name: "Sontje Hansen", country: "Curaçao", pos: "ATA" },
+            { name: "Gervane Kastaneer", country: "Curaçao", pos: "ATA" },
+            { name: "Brandley Kuwas", country: "Curaçao", pos: "ATA" },
+            { name: "Jurgen Locadia", country: "Curaçao", pos: "ATA" },
+            { name: "Jearl Margaritha", country: "Curaçao", pos: "ATA" },
+
+            // HAITI
+            { name: "Johnny Placide", country: "Haiti", pos: "GOL" },
+            { name: "Alexandre Pierre", country: "Haiti", pos: "GOL" },
+            { name: "Josué Duverger", country: "Haiti", pos: "GOL" },
+            { name: "Carlens Arcus", country: "Haiti", pos: "ZAG" },
+            { name: "Wilguens Pauguain", country: "Haiti", pos: "ZAG" },
+            { name: "Duke Lacroix", country: "Haiti", pos: "ZAG" },
+            { name: "Martin Experience", country: "Haiti", pos: "ZAG" },
+            { name: "JK Duverne", country: "Haiti", pos: "ZAG" },
+            { name: "Ricardo Ade", country: "Haiti", pos: "ZAG" },
+            { name: "Hannes Delcroix", country: "Haiti", pos: "ZAG" },
+            { name: "Keeto Thermoncy", country: "Haiti", pos: "ZAG" },
+            { name: "Leverton Pierre", country: "Haiti", pos: "MEI" },
+            { name: "Carl-Fred Sainthe", country: "Haiti", pos: "MEI" },
+            { name: "Jean-Jacques Danley", country: "Haiti", pos: "MEI" },
+            { name: "Jeanricner Bellegarde", country: "Haiti", pos: "MEI" },
+            { name: "Pierre Woodenski", country: "Haiti", pos: "MEI" },
+            { name: "Dominique Simon", country: "Haiti", pos: "MEI" },
+            { name: "Louicius Deedson", country: "Haiti", pos: "ATA" },
+            { name: "Ruben Providence", country: "Haiti", pos: "ATA" },
+            { name: "Josué Casimir", country: "Haiti", pos: "ATA" },
+            { name: "Derrick Etienne", country: "Haiti", pos: "ATA" },
+            { name: "Wilson Isidor", country: "Haiti", pos: "ATA" },
+            { name: "Duckens Nazon", country: "Haiti", pos: "ATA" },
+            { name: "Frantzdy Pierrot", country: "Haiti", pos: "ATA" },
+            { name: "Yassin Fortune", country: "Haiti", pos: "ATA" },
+            { name: "Lenny Joseph", country: "Haiti", pos: "ATA" },
+
+            // PANAMÁ
+            { name: "Orlando Mosquera", country: "Panamá", pos: "GOL" },
+            { name: "Luis Mejía", country: "Panamá", pos: "GOL" },
+            { name: "César Samudio", country: "Panamá", pos: "GOL" },
+            { name: "César Blackman", country: "Panamá", pos: "ZAG" },
+            { name: "Jorge Gutiérrez", country: "Panamá", pos: "ZAG" },
+            { name: "Amir Murillo", country: "Panamá", pos: "ZAG" },
+            { name: "Fidel Escobar", country: "Panamá", pos: "ZAG" },
+            { name: "Andrés Andrade", country: "Panamá", pos: "ZAG" },
+            { name: "Edgardo Fariña", country: "Panamá", pos: "ZAG" },
+            { name: "José Córdoba", country: "Panamá", pos: "ZAG" },
+            { name: "Eric Davis", country: "Panamá", pos: "ZAG" },
+            { name: "Jiovany Ramos", country: "Panamá", pos: "ZAG" },
+            { name: "Roderick Miller", country: "Panamá", pos: "ZAG" },
+            { name: "Aníbal Godoy", country: "Panamá", pos: "MEI" },
+            { name: "Adalberto Carrasquilla", country: "Panamá", pos: "MEI" },
+            { name: "Carlos Harvey", country: "Panamá", pos: "MEI" },
+            { name: "Cristian Martínez", country: "Panamá", pos: "MEI" },
+            { name: "José Luis Rodríguez", country: "Panamá", pos: "MEI" },
+            { name: "César Yanis", country: "Panamá", pos: "MEI" },
+            { name: "Yoel Bárcenas", country: "Panamá", pos: "MEI" },
+            { name: "Alberto Quintero", country: "Panamá", pos: "MEI" },
+            { name: "Azarías Londoño", country: "Panamá", pos: "MEI" },
+            { name: "Ismael Díaz", country: "Panamá", pos: "ATA" },
+            { name: "Cecilio Waterman", country: "Panamá", pos: "ATA" },
+            { name: "José Fajardo", country: "Panamá", pos: "ATA" },
+            { name: "Tomás Rodríguez", country: "Panamá", pos: "ATA" },
+
+            // COLÔMBIA
+            { name: "Álvaro Montero", country: "Colômbia", pos: "GOL" },
+            { name: "Camilo Vargas", country: "Colômbia", pos: "GOL" },
+            { name: "David Ospina", country: "Colômbia", pos: "GOL" },
+            { name: "Santiago Arias", country: "Colômbia", pos: "LAT" },
+            { name: "Daniel Muñoz", country: "Colômbia", pos: "LAT" },
+            { name: "Johan Mojica", country: "Colômbia", pos: "LAT" },
+            { name: "Deiver Machado", country: "Colômbia", pos: "LAT" },
+            { name: "Yerry Mina", country: "Colômbia", pos: "ZAG" },
+            { name: "Jhon Lucumí", country: "Colômbia", pos: "ZAG" },
+            { name: "Dávinson Sánchez", country: "Colômbia", pos: "ZAG" },
+            { name: "Willer Ditta", country: "Colômbia", pos: "ZAG" },
+            { name: "Richard Ríos", country: "Colômbia", pos: "MEI" },
+            { name: "Gustavo Puerta", country: "Colômbia", pos: "MEI" },
+            { name: "Juan Camilo Portilla", country: "Colômbia", pos: "MEI" },
+            { name: "Jefferson Lerma", country: "Colômbia", pos: "MEI" },
+            { name: "Kevin Castaño", country: "Colômbia", pos: "MEI" },
+            { name: "Jorge Carrascal", country: "Colômbia", pos: "MEI" },
+            { name: "James Rodríguez", country: "Colômbia", pos: "ATA" },
+            { name: "Juan Fernando Quintero", country: "Colômbia", pos: "ATA" },
+            { name: "Jhon Arias", country: "Colômbia", pos: "ATA" },
+            { name: "Luis Díaz", country: "Colômbia", pos: "ATA" },
+            { name: "Jhon Córdoba", country: "Colômbia", pos: "ATA" },
+            { name: "Jhon Durán", country: "Colômbia", pos: "ATA" },
+            { name: "Rafael Santos Borré", country: "Colômbia", pos: "ATA" },
+            { name: "Juan Camilo Hernandez", country: "Colômbia", pos: "ATA" },
+            { name: "Andrés Gómez", country: "Colômbia", pos: "ATA" },
+
+            // EQUADOR
+            { name: "Hernán Galíndez", country: "Equador", pos: "GOL" },
+            { name: "Moisés Ramírez", country: "Equador", pos: "GOL" },
+            { name: "Gonzalo Valle", country: "Equador", pos: "GOL" },
+            { name: "Ángelo Preciado", country: "Equador", pos: "LAT" },
+            { name: "Pervis Estupiñán", country: "Equador", pos: "LAT" },
+            { name: "Willian Pacho", country: "Equador", pos: "ZAG" },
+            { name: "Piero Hincapié", country: "Equador", pos: "ZAG" },
+            { name: "Joel Ordóñez", country: "Equador", pos: "ZAG" },
+            { name: "Jackson Porozo", country: "Equador", pos: "ZAG" },
+            { name: "Félix Torres", country: "Equador", pos: "ZAG" },
+            { name: "Yaimar Medina", country: "Equador", pos: "ZAG" },
+            { name: "Moisés Caicedo", country: "Equador", pos: "MEI" },
+            { name: "Jordy Alcívar", country: "Equador", pos: "MEI" },
+            { name: "Pedro Vite", country: "Equador", pos: "MEI" },
+            { name: "Denil Castillo", country: "Equador", pos: "MEI" },
+            { name: "Alan Franco", country: "Equador", pos: "MEI" },
+            { name: "Kendry Páez", country: "Equador", pos: "MEI" },
+            { name: "Nilson Angulo", country: "Equador", pos: "MEI" },
+            { name: "Alan Minda", country: "Equador", pos: "ATA" },
+            { name: "Gonzalo Plata", country: "Equador", pos: "ATA" },
+            { name: "John Yeboah", country: "Equador", pos: "ATA" },
+            { name: "Enner Valencia", country: "Equador", pos: "ATA" },
+            { name: "Jordy Caicedo", country: "Equador", pos: "ATA" },
+            { name: "Jeremy Arévalo", country: "Equador", pos: "ATA" },
+            { name: "Anthony Valencia", country: "Equador", pos: "ATA" },
+            { name: "Kevin Rodríguez", country: "Equador", pos: "ATA" },
+
+            // PARAGUAI
+            { name: "Orlando Gill", country: "Paraguai", pos: "GOL" },
+            { name: "Gatito Fernández", country: "Paraguai", pos: "GOL" },
+            { name: "Gastón Olveira", country: "Paraguai", pos: "GOL" },
+            { name: "Juan Cáceres", country: "Paraguai", pos: "LAT" },
+            { name: "Gustavo Velázquez", country: "Paraguai", pos: "LAT" },
+            { name: "José Canale", country: "Paraguai", pos: "ZAG" },
+            { name: "Fabián Balbuena", country: "Paraguai", pos: "ZAG" },
+            { name: "Omar Alderete", country: "Paraguai", pos: "ZAG" },
+            { name: "Gustavo Gómez", country: "Paraguai", pos: "ZAG" },
+            { name: "Alexandro Maidana", country: "Paraguai", pos: "ZAG" },
+            { name: "Junior Alonso", country: "Paraguai", pos: "ZAG" },
+            { name: "Braian Ojeda", country: "Paraguai", pos: "MEI" },
+            { name: "Damián Bobadilla", country: "Paraguai", pos: "MEI" },
+            { name: "Andrés Cubas", country: "Paraguai", pos: "MEI" },
+            { name: "Diego Gómez", country: "Paraguai", pos: "MEI" },
+            { name: "Alejandro Romero Gamarra", country: "Paraguai", pos: "MEI" },
+            { name: "Mauricio", country: "Paraguai", pos: "MEI" },
+            { name: "Matías Galarza", country: "Paraguai", pos: "MEI" },
+            { name: "Gustavo Caballero", country: "Paraguai", pos: "ATA" },
+            { name: "Ramón Sosa", country: "Paraguai", pos: "ATA" },
+            { name: "Miguel Almirón", country: "Paraguai", pos: "ATA" },
+            { name: "Gabriel Ávalos", country: "Paraguai", pos: "ATA" },
+            { name: "Isidro Pitta", country: "Paraguai", pos: "ATA" },
+            { name: "Álex Arce", country: "Paraguai", pos: "ATA" },
+            { name: "Julio Enciso", country: "Paraguai", pos: "ATA" },
+            { name: "Antonio Sanabria", country: "Paraguai", pos: "ATA" },
+
+            // URUGUAI
+            { name: "Sergio Rochet", country: "Uruguai", pos: "GOL" },
+            { name: "Fernando Muslera", country: "Uruguai", pos: "GOL" },
+            { name: "Santiago Mele", country: "Uruguai", pos: "GOL" },
+            { name: "Guillermo Varela", country: "Uruguai", pos: "LAT" },
+            { name: "Mathías Olivera", country: "Uruguai", pos: "LAT" },
+            { name: "Joaquín Piquerez", country: "Uruguai", pos: "LAT" },
+            { name: "Matías Viña", country: "Uruguai", pos: "LAT" },
+            { name: "Ronald Araujo", country: "Uruguai", pos: "ZAG" },
+            { name: "José María Giménez", country: "Uruguai", pos: "ZAG" },
+            { name: "Santiago Bueno", country: "Uruguai", pos: "ZAG" },
+            { name: "Sebastián Cáceres", country: "Uruguai", pos: "ZAG" },
+            { name: "Manuel Ugarte", country: "Uruguai", pos: "MEI" },
+            { name: "Emiliano Martínez", country: "Uruguai", pos: "MEI" },
+            { name: "Rodrigo Bentancur", country: "Uruguai", pos: "MEI" },
+            { name: "Federico Valverde", country: "Uruguai", pos: "MEI" },
+            { name: "Agustín Canobbio", country: "Uruguai", pos: "MEI" },
+            { name: "Juan Manuel Sanabria", country: "Uruguai", pos: "MEI" },
+            { name: "Giorgian De Arrascaeta", country: "Uruguai", pos: "MEI" },
+            { name: "Nicolás de la Cruz", country: "Uruguai", pos: "MEI" },
+            { name: "Rodrigo Zalazar", country: "Uruguai", pos: "MEI" },
+            { name: "Facundo Pellistri", country: "Uruguai", pos: "ATA" },
+            { name: "Maximiliano Araújo", country: "Uruguai", pos: "ATA" },
+            { name: "Brian Rodríguez", country: "Uruguai", pos: "ATA" },
+            { name: "Rodrigo Aguirre", country: "Uruguai", pos: "ATA" },
+            { name: "Federico Viñas", country: "Uruguai", pos: "ATA" },
+            { name: "Darwin Núñez", country: "Uruguai", pos: "ATA" },
+
+            // ÁUSTRIA
+            { name: "Alexander Schlager", country: "Áustria", pos: "GOL" },
+            { name: "Florian Wiegele", country: "Áustria", pos: "GOL" },
+            { name: "Patrick Pentz", country: "Áustria", pos: "GOL" },
+            { name: "Phillipp Mwene", country: "Áustria", pos: "LAT" },
+            { name: "Alexander Prass", country: "Áustria", pos: "LAT" },
+            { name: "Stefan Posch", country: "Áustria", pos: "LAT" },
+            { name: "David Affengruber", country: "Áustria", pos: "ZAG" },
+            { name: "Kevin Danso", country: "Áustria", pos: "ZAG" },
+            { name: "David Alaba", country: "Áustria", pos: "ZAG" },
+            { name: "Philipp Lienhart", country: "Áustria", pos: "ZAG" },
+            { name: "Marco Friedl", country: "Áustria", pos: "ZAG" },
+            { name: "Michael Svoboda", country: "Áustria", pos: "ZAG" },
+            { name: "Xaver Schlager", country: "Áustria", pos: "MEI" },
+            { name: "Nicolas Seiwald", country: "Áustria", pos: "MEI" },
+            { name: "Marcel Sabitzer", country: "Áustria", pos: "MEI" },
+            { name: "Florian Grillitsch", country: "Áustria", pos: "MEI" },
+            { name: "Carney Chukwuemeka", country: "Áustria", pos: "MEI" },
+            { name: "Romano Schmid", country: "Áustria", pos: "MEI" },
+            { name: "Christoph Baumgartner", country: "Áustria", pos: "MEI" },
+            { name: "Konrad Laimer", country: "Áustria", pos: "MEI" },
+            { name: "Patrick Wimmer", country: "Áustria", pos: "MEI" },
+            { name: "Paul Wanner", country: "Áustria", pos: "MEI" },
+            { name: "Alessandro Schopf", country: "Áustria", pos: "MEI" },
+            { name: "Marko Arnautović", country: "Áustria", pos: "ATA" },
+            { name: "Michael Gregoritsch", country: "Áustria", pos: "ATA" },
+            { name: "Sasa Kalajdzic", country: "Áustria", pos: "ATA" },
+
+            // BÉLGICA
+            { name: "Courtois", country: "Bélgica", pos: "GOL" },
+            { name: "Lammens", country: "Bélgica", pos: "GOL" },
+            { name: "Mike Penders", country: "Bélgica", pos: "GOL" },
+            { name: "Timothy Castagne", country: "Bélgica", pos: "LAT" },
+            { name: "Maxim De Cuyper", country: "Bélgica", pos: "LAT" },
+            { name: "Thomas Meunier", country: "Bélgica", pos: "LAT" },
+            { name: "Joaquin Seys", country: "Bélgica", pos: "LAT" },
+            { name: "Zeno Debast", country: "Bélgica", pos: "ZAG" },
+            { name: "Koni De Winter", country: "Bélgica", pos: "ZAG" },
+            { name: "Brandon Mechele", country: "Bélgica", pos: "ZAG" },
+            { name: "Arthur Theate", country: "Bélgica", pos: "ZAG" },
+            { name: "Nathan Ngoy", country: "Bélgica", pos: "ZAG" },
+            { name: "Kevin De Bruyne", country: "Bélgica", pos: "MEI" },
+            { name: "Amadou Onana", country: "Bélgica", pos: "MEI" },
+            { name: "Nicolas Raskin", country: "Bélgica", pos: "MEI" },
+            { name: "Youri Tielemans", country: "Bélgica", pos: "MEI" },
+            { name: "Hans Vanaken", country: "Bélgica", pos: "MEI" },
+            { name: "Axel Witsel", country: "Bélgica", pos: "MEI" },
+            { name: "Charles De Ketelaere", country: "Bélgica", pos: "ATA" },
+            { name: "Mathias Fernandez-Pardo", country: "Bélgica", pos: "ATA" },
+            { name: "Jeremy Doku", country: "Bélgica", pos: "ATA" },
+            { name: "Romelu Lukaku", country: "Bélgica", pos: "ATA" },
+            { name: "Alexis Saelemaekers", country: "Bélgica", pos: "ATA" },
+            { name: "Leandro Trossard", country: "Bélgica", pos: "ATA" },
+            { name: "Dodi Lukebakio", country: "Bélgica", pos: "ATA" },
+            { name: "Diego Moreira", country: "Bélgica", pos: "ATA" },
+
+            // BÓSNIA E HERZEGOVINA
+            { name: "Nikola Vasilj", country: "Bósnia", pos: "GOL" },
+            { name: "Osman Hadžikić", country: "Bósnia", pos: "GOL" },
+            { name: "Martin Zlomislić", country: "Bósnia", pos: "GOL" },
+            { name: "Amar Dedić", country: "Bósnia", pos: "LAT" },
+            { name: "Sead Kolašinac", country: "Bósnia", pos: "LAT" },
+            { name: "Nihad Mujakić", country: "Bósnia", pos: "ZAG" },
+            { name: "Nikola Katić", country: "Bósnia", pos: "ZAG" },
+            { name: "Tarik Muharemović", country: "Bósnia", pos: "ZAG" },
+            { name: "S. Radeljić", country: "Bósnia", pos: "ZAG" },
+            { name: "Dennis Hadžikadunić", country: "Bósnia", pos: "ZAG" },
+            { name: "Nidal Čelik", country: "Bósnia", pos: "ZAG" },
+            { name: "Amir Hadžiahmetović", country: "Bósnia", pos: "MEI" },
+            { name: "Ivan Šunjić", country: "Bósnia", pos: "MEI" },
+            { name: "Ivan Bašić", country: "Bósnia", pos: "MEI" },
+            { name: "Dženis Burnić", country: "Bósnia", pos: "MEI" },
+            { name: "Denis Huseinbašić", country: "Bósnia", pos: "MEI" },
+            { name: "Benjamin Tahirović", country: "Bósnia", pos: "MEI" },
+            { name: "Armin Gigović", country: "Bósnia", pos: "MEI" },
+            { name: "Ifet Đakovac", country: "Bósnia", pos: "MEI" },
+            { name: "Esmir Bajraktarević", country: "Bósnia", pos: "MEI" },
+            { name: "Haris Hajradinović", country: "Bósnia", pos: "MEI" },
+            { name: "Edin Džeko", country: "Bósnia", pos: "ATA" },
+            { name: "Ermedin Demirović", country: "Bósnia", pos: "ATA" },
+            { name: "Haris Tabaković", country: "Bósnia", pos: "ATA" },
+            { name: "Samir Radovac", country: "Bósnia", pos: "ATA" },
+            { name: "Luka Kulenović", country: "Bósnia", pos: "ATA" },
+
+            // MARROCOS
+            { name: "Yassine Bounou", country: "Marrocos", pos: "GOL" },
+            { name: "Munir Mohamedi", country: "Marrocos", pos: "GOL" },
+            { name: "Achraf Hakimi", country: "Marrocos", pos: "LAT" },
+            { name: "Noussair Mazraoui", country: "Marrocos", pos: "LAT" },
+            { name: "Yahia Attiyat Allah", country: "Marrocos", pos: "LAT" },
+            { name: "Adam Aznou", country: "Marrocos", pos: "LAT" },
+            { name: "Nayef Aguerd", country: "Marrocos", pos: "ZAG" },
+            { name: "Romain Saïss", country: "Marrocos", pos: "ZAG" },
+            { name: "Abdel Abqar", country: "Marrocos", pos: "ZAG" },
+            { name: "Chadi Riad", country: "Marrocos", pos: "ZAG" },
+            { name: "Sofyan Amrabat", country: "Marrocos", pos: "MEI" },
+            { name: "Azzedine Ounahi", country: "Marrocos", pos: "MEI" },
+            { name: "Bilal El Khannouss", country: "Marrocos", pos: "MEI" },
+            { name: "Amine Harit", country: "Marrocos", pos: "MEI" },
+            { name: "Ismael Saibari", country: "Marrocos", pos: "MEI" },
+            { name: "Amir Richardson", country: "Marrocos", pos: "MEI" },
+            { name: "Oussama El Azzouzi", country: "Marrocos", pos: "MEI" },
+            { name: "Eliesse Ben Seghir", country: "Marrocos", pos: "MEI" },
+            { name: "Hakim Ziyech", country: "Marrocos", pos: "ATA" },
+            { name: "Brahim Díaz", country: "Marrocos", pos: "ATA" },
+            { name: "Youssef En-Nesyri", country: "Marrocos", pos: "ATA" },
+            { name: "Ayoub El Kaabi", country: "Marrocos", pos: "ATA" },
+            { name: "Soufiane Rahimi", country: "Marrocos", pos: "ATA" },
+            { name: "Amine Adli", country: "Marrocos", pos: "ATA" },
+            { name: "Ilias Akhomach", country: "Marrocos", pos: "ATA" },
+            { name: "Abde Ezzalzouli", country: "Marrocos", pos: "ATA" },
+
+            // SENEGAL
+            { name: "Édouard Mendy", country: "Senegal", pos: "GOL" },
+            { name: "Mory Diaw", country: "Senegal", pos: "GOL" },
+            { name: "Kalidou Koulibaly", country: "Senegal", pos: "ZAG" },
+            { name: "Abdou Diallo", country: "Senegal", pos: "ZAG" },
+            { name: "Moussa Niakhaté", country: "Senegal", pos: "ZAG" },
+            { name: "Abdoulaye Seck", country: "Senegal", pos: "ZAG" },
+            { name: "Formose Mendy", country: "Senegal", pos: "ZAG" },
+            { name: "Ismail Jakobs", country: "Senegal", pos: "LAT" },
+            { name: "Fali Fodé", country: "Senegal", pos: "LAT" },
+            { name: "Seydou Sano", country: "Senegal", pos: "LAT" },
+            { name: "El Hadji Malick Diouf", country: "Senegal", pos: "LAT" },
+            { name: "Idrissa Gueye", country: "Senegal", pos: "MEI" },
+            { name: "Lamine Camara", country: "Senegal", pos: "MEI" },
+            { name: "Pape Matar Sarr", country: "Senegal", pos: "MEI" },
+            { name: "Pape Gueye", country: "Senegal", pos: "MEI" },
+            { name: "Nampalys Mendy", country: "Senegal", pos: "MEI" },
+            { name: "Pathé Ciss", country: "Senegal", pos: "MEI" },
+            { name: "Habib Diarra", country: "Senegal", pos: "MEI" },
+            { name: "Sadio Mané", country: "Senegal", pos: "ATA" },
+            { name: "Ismaïla Sarr", country: "Senegal", pos: "ATA" },
+            { name: "Nicolas Jackson", country: "Senegal", pos: "ATA" },
+            { name: "Iliman Ndiaye", country: "Senegal", pos: "ATA" },
+            { name: "Habib Diallo", country: "Senegal", pos: "ATA" },
+            { name: "Boulaye Dia", country: "Senegal", pos: "ATA" },
+            { name: "Cherif Ndiaye", country: "Senegal", pos: "ATA" },
+            { name: "Abdallah Sima", country: "Senegal", pos: "ATA" },
+
+            // NIGÉRIA
+            { name: "Stanley Nwabali", country: "Nigéria", pos: "GOL" },
+            { name: "Maduka Okoye", country: "Nigéria", pos: "GOL" },
+            { name: "Ola Aina", country: "Nigéria", pos: "LAT" },
+            { name: "Bright Osayi-Samuel", country: "Nigéria", pos: "LAT" },
+            { name: "Bruno Onyemaechi", country: "Nigéria", pos: "LAT" },
+            { name: "Chidozie Awaziem", country: "Nigéria", pos: "LAT" },
+            { name: "William Troost-Ekong", country: "Nigéria", pos: "ZAG" },
+            { name: "Calvin Bassey", country: "Nigéria", pos: "ZAG" },
+            { name: "Semilogo Ajayi", country: "Nigéria", pos: "ZAG" },
+            { name: "Olisa Ndah", country: "Nigéria", pos: "ZAG" },
+            { name: "Wilfred Ndidi", country: "Nigéria", pos: "MEI" },
+            { name: "Alex Iwobi", country: "Nigéria", pos: "MEI" },
+            { name: "Frank Onyeka", country: "Nigéria", pos: "MEI" },
+            { name: "Raphael Onyedika", country: "Nigéria", pos: "MEI" },
+            { name: "Alhassan Yusuf", country: "Nigéria", pos: "MEI" },
+            { name: "Fisayo Dele-Bashiru", country: "Nigéria", pos: "MEI" },
+            { name: "Chidera Ejuke", country: "Nigéria", pos: "MEI" },
+            { name: "Kelechi Iheanacho", country: "Nigéria", pos: "MEI" },
+            { name: "Victor Osimhen", country: "Nigéria", pos: "ATA" },
+            { name: "Ademola Lookman", country: "Nigéria", pos: "ATA" },
+            { name: "Victor Boniface", country: "Nigéria", pos: "ATA" },
+            { name: "Samuel Chukwueze", country: "Nigéria", pos: "ATA" },
+            { name: "Moses Simon", country: "Nigéria", pos: "ATA" },
+            { name: "Taiwo Awoniyi", country: "Nigéria", pos: "ATA" },
+            { name: "Terem Moffi", country: "Nigéria", pos: "ATA" },
+            { name: "Chuba Akpom", country: "Nigéria", pos: "ATA" },
+
+            // EGITO
+            { name: "Mohamed El Shenawy", country: "Egito", pos: "GOL" },
+            { name: "Mostafa Shobeir", country: "Egito", pos: "GOL" },
+            { name: "Ahmed El Shenawy", country: "Egito", pos: "GOL" },
+            { name: "Mohamed Hany", country: "Egito", pos: "LAT" },
+            { name: "Mohamed Hamdi", country: "Egito", pos: "LAT" },
+            { name: "Ahmed Ramadan", country: "Egito", pos: "LAT" },
+            { name: "Ahmed Hegazi", country: "Egito", pos: "ZAG" },
+            { name: "Mohamed Abdelmonem", country: "Egito", pos: "ZAG" },
+            { name: "Rami Rabia", country: "Egito", pos: "ZAG" },
+            { name: "Khaled Sobhi", country: "Egito", pos: "ZAG" },
+            { name: "Yasser Ibrahim", country: "Egito", pos: "ZAG" },
+            { name: "Hamdi Fathi", country: "Egito", pos: "MEI" },
+            { name: "Marwan Attia", country: "Egito", pos: "MEI" },
+            { name: "Mohamed Elneny", country: "Egito", pos: "MEI" },
+            { name: "Emam Ashour", country: "Egito", pos: "MEI" },
+            { name: "Ahmed Sayed Zizo", country: "Egito", pos: "MEI" },
+            { name: "Nasser Maher", country: "Egito", pos: "MEI" },
+            { name: "Mahmoud Trezeguet", country: "Egito", pos: "MEI" },
+            { name: "Mohamed Salah", country: "Egito", pos: "ATA" },
+            { name: "Omar Marmoush", country: "Egito", pos: "ATA" },
+            { name: "Mostafa Mohamed", country: "Egito", pos: "ATA" },
+            { name: "Mohamed Sherif", country: "Egito", pos: "ATA" },
+            { name: "Mustafa Fathi", country: "Egito", pos: "ATA" },
+            { name: "Ibrahim Adel", country: "Egito", pos: "ATA" },
+            { name: "Osama Faisal", country: "Egito", pos: "ATA" },
+            { name: "Ahmed Atef", country: "Egito", pos: "ATA" },
+
+            // ARGÉLIA
+            { name: "Anthony Mandrea", country: "Argélia", pos: "GOL" },
+            { name: "Alexandre Oukidja", country: "Argélia", pos: "GOL" },
+            { name: "Youcef Atal", country: "Argélia", pos: "LAT" },
+            { name: "Rayan Aït-Nouri", country: "Argélia", pos: "LAT" },
+            { name: "Jaouen Hadjam", country: "Argélia", pos: "LAT" },
+            { name: "Mohamed Farsi", country: "Argélia", pos: "LAT" },
+            { name: "Aïssa Mandi", country: "Argélia", pos: "ZAG" },
+            { name: "Ramy Bensebaini", country: "Argélia", pos: "ZAG" },
+            { name: "Mohamed Tougai", country: "Argélia", pos: "ZAG" },
+            { name: "Zineddine Belaïd", country: "Argélia", pos: "ZAG" },
+            { name: "Ismaël Bennacer", country: "Argélia", pos: "MEI" },
+            { name: "Ramiz Zerrouki", country: "Argélia", pos: "MEI" },
+            { name: "Houssem Aouar", country: "Argélia", pos: "MEI" },
+            { name: "Hicham Boudaoui", country: "Argélia", pos: "MEI" },
+            { name: "Adem Zorgane", country: "Argélia", pos: "MEI" },
+            { name: "Yassine Benzia", country: "Argélia", pos: "MEI" },
+            { name: "Himad Abdelli", country: "Argélia", pos: "MEI" },
+            { name: "Farès Chaïbi", country: "Argélia", pos: "MEI" },
+            { name: "Riyad Mahrez", country: "Argélia", pos: "ATA" },
+            { name: "Saïd Benrahma", country: "Argélia", pos: "ATA" },
+            { name: "Amine Gouiri", country: "Argélia", pos: "ATA" },
+            { name: "Baghdad Bounedjah", country: "Argélia", pos: "ATA" },
+            { name: "Mohamed Amoura", country: "Argélia", pos: "ATA" },
+            { name: "Anis Hadj Moussa", country: "Argélia", pos: "ATA" },
+            { name: "Monsef Bakrar", country: "Argélia", pos: "ATA" },
+            { name: "Badredine Bouanani", country: "Argélia", pos: "ATA" },
+
+            // TUNÍSIA
+            { name: "Amanallah Memmiche", country: "Tunísia", pos: "GOL" },
+            { name: "Bechir Ben Saïd", country: "Tunísia", pos: "GOL" },
+            { name: "Yan Valery", country: "Tunísia", pos: "LAT" },
+            { name: "Ali Abdi", country: "Tunísia", pos: "LAT" },
+            { name: "Wajdi Kechrida", country: "Tunísia", pos: "LAT" },
+            { name: "Raed Bouchniba", country: "Tunísia", pos: "LAT" },
+            { name: "Montassar Talbi", country: "Tunísia", pos: "ZAG" },
+            { name: "Yassine Meriah", country: "Tunísia", pos: "ZAG" },
+            { name: "Dylan Bronn", country: "Tunísia", pos: "ZAG" },
+            { name: "Nader Ghandri", country: "Tunísia", pos: "ZAG" },
+            { name: "Aissa Laïdouni", country: "Tunísia", pos: "MEI" },
+            { name: "Ellyes Skhiri", country: "Tunísia", pos: "MEI" },
+            { name: "Mohamed Ali Ben Romdhane", country: "Tunísia", pos: "MEI" },
+            { name: "Hannibal Mejbri", country: "Tunísia", pos: "MEI" },
+            { name: "Hamza Rafia", country: "Tunísia", pos: "MEI" },
+            { name: "Ferjani Sassi", country: "Tunísia", pos: "MEI" },
+            { name: "Houssem Tka", country: "Tunísia", pos: "MEI" },
+            { name: "Idris El Mizouni", country: "Tunísia", pos: "MEI" },
+            { name: "Youssef Msakni", country: "Tunísia", pos: "ATA" },
+            { name: "Sayfallah Ltaief", country: "Tunísia", pos: "ATA" },
+            { name: "Elias Achouri", country: "Tunísia", pos: "ATA" },
+            { name: "Haythem Jouini", country: "Tunísia", pos: "ATA" },
+            { name: "Seifeddine Jaziri", country: "Tunísia", pos: "ATA" },
+            { name: "Ali Youssef", country: "Tunísia", pos: "ATA" },
+            { name: "Ruan Cherni", country: "Tunísia", pos: "ATA" },
+            { name: "Anis Ben Slimane", country: "Tunísia", pos: "ATA" },
+
+            // CAMARÕES
+            { name: "André Onana", country: "Camarões", pos: "GOL" },
+            { name: "Simon Omossola", country: "Camarões", pos: "GOL" },
+            { name: "Christopher Wooh", country: "Camarões", pos: "ZAG" },
+            { name: "Jean-Charles Castelletto", country: "Camarões", pos: "ZAG" },
+            { name: "Michael Ngadeu", country: "Camarões", pos: "ZAG" },
+            { name: "Harold Moukoudi", country: "Camarões", pos: "ZAG" },
+            { name: "Jackson Tchatchoua", country: "Camarões", pos: "LAT" },
+            { name: "Nouhou Tolo", country: "Camarões", pos: "LAT" },
+            { name: "Fai Collins", country: "Camarões", pos: "LAT" },
+            { name: "Guy Kilama", country: "Camarões", pos: "LAT" },
+            { name: "Yvan Neyou", country: "Camarões", pos: "MEI" },
+            { name: "André-Frank Zambo Anguissa", country: "Camarões", pos: "MEI" },
+            { name: "Carlos Baleba", country: "Camarões", pos: "MEI" },
+            { name: "Olivier Kemen", country: "Camarões", pos: "MEI" },
+            { name: "Martin Hongla", country: "Camarões", pos: "MEI" },
+            { name: "Pierre Kunde", country: "Camarões", pos: "MEI" },
+            { name: "Olivier Ntcham", country: "Camarões", pos: "MEI" },
+            { name: "Georges Mandjeck", country: "Camarões", pos: "MEI" },
+            { name: "Vincent Aboubakar", country: "Camarões", pos: "ATA" },
+            { name: "Bryan Mbeumo", country: "Camarões", pos: "ATA" },
+            { name: "Karl Toko Ekambi", country: "Camarões", pos: "ATA" },
+            { name: "Georges-Kévin Nkoudou", country: "Camarões", pos: "ATA" },
+            { name: "Faris Moumbagna", country: "Camarões", pos: "ATA" },
+            { name: "Frank Magri", country: "Camarões", pos: "ATA" },
+            { name: "Christian Bassogog", country: "Camarões", pos: "ATA" },
+            { name: "Clinton N'Jie", country: "Camarões", pos: "ATA" },
+
+            // COSTA DO MARFIM
+            { name: "Yahia Fofana", country: "Costa do Marfim", pos: "GOL" },
+            { name: "Badra Ali Sangaré", country: "Costa do Marfim", pos: "GOL" },
+            { name: "Wilfried Singo", country: "Costa do Marfim", pos: "LAT" },
+            { name: "Christopher Operi", country: "Costa do Marfim", pos: "LAT" },
+            { name: "Guela Doué", country: "Costa do Marfim", pos: "LAT" },
+            { name: "Hassane Kamara", country: "Costa do Marfim", pos: "LAT" },
+            { name: "Evan Ndicka", country: "Costa do Marfim", pos: "ZAG" },
+            { name: "Ousmane Diomande", country: "Costa do Marfim", pos: "ZAG" },
+            { name: "Emmanuel Agbadou", country: "Costa do Marfim", pos: "ZAG" },
+            { name: "Abakar Sylla", country: "Costa do Marfim", pos: "ZAG" },
+            { name: "Franck Kessié", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Seko Fofana", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Ibrahim Sangaré", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Mahomed Diomande", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Jean Thierry Lazare", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Mario Dorgeles", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Evann Guessand", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Hamed Traoré", country: "Costa do Marfim", pos: "MEI" },
+            { name: "Sebastian Haller", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Simon Adingra", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Oumar Diakité", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Nicolas Pépé", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Karim Konaté", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Amad Diallo", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Jeremie Boga", country: "Costa do Marfim", pos: "ATA" },
+            { name: "Christian Kouamé", country: "Costa do Marfim", pos: "ATA" },
+
+            // GANA
+            { name: "Lawrence Ati-Zigi", country: "Gana", pos: "GOL" },
+            { name: "Jojo Wollacott", country: "Gana", pos: "GOL" },
+            { name: "Tariq Lamptey", country: "Gana", pos: "LAT" },
+            { name: "Alidu Seidu", country: "Gana", pos: "LAT" },
+            { name: "Gideon Mensah", country: "Gana", pos: "LAT" },
+            { name: "Ebenezer Annan", country: "Gana", pos: "LAT" },
+            { name: "Mohammed Salisu", country: "Gana", pos: "ZAG" },
+            { name: "Alexander Djiku", country: "Gana", pos: "ZAG" },
+            { name: "Abdul Mumin", country: "Gana", pos: "ZAG" },
+            { name: "Jerome Opoku", country: "Gana", pos: "ZAG" },
+            { name: "Thomas Partey", country: "Gana", pos: "MEI" },
+            { name: "Elisha Owusu", country: "Gana", pos: "MEI" },
+            { name: "Mohammed Kudus", country: "Gana", pos: "MEI" },
+            { name: "Salis Abdul Samed", country: "Gana", pos: "MEI" },
+            { name: "Iddrisu Baba", country: "Gana", pos: "MEI" },
+            { name: "Majid Ashimeru", country: "Gana", pos: "MEI" },
+            { name: "Abu Francis", country: "Gana", pos: "MEI" },
+            { name: "Ibrahim Osman", country: "Gana", pos: "MEI" },
+            { name: "Jordan Ayew", country: "Gana", pos: "ATA" },
+            { name: "Iñaki Williams", country: "Gana", pos: "ATA" },
+            { name: "Antoine Semenyo", country: "Gana", pos: "ATA" },
+            { name: "Ernest Nuamah", country: "Gana", pos: "ATA" },
+            { name: "Fatawu Issahaku", country: "Gana", pos: "ATA" },
+            { name: "Brandon Thomas-Asante", country: "Gana", pos: "ATA" },
+            { name: "Kamaldeen Sulemana", country: "Gana", pos: "ATA" },
+            { name: "Joseph Paintsil", country: "Gana", pos: "ATA" },
+
+            // ÁFRICA DO SUL
+            { name: "Ronwen Williams", country: "África do Sul", pos: "GOL" },
+            { name: "Sipho Chaine", country: "África do Sul", pos: "GOL" },
+            { name: "Ricardo Goss", country: "África do Sul", pos: "GOL" },
+            { name: "Khuliso Mudau", country: "África do Sul", pos: "LAT" },
+            { name: "Aubrey Modiba", country: "África do Sul", pos: "LAT" },
+            { name: "Thapelo Morena", country: "África do Sul", pos: "LAT" },
+            { name: "Fawaaz Basadien", country: "África do Sul", pos: "LAT" },
+            { name: "Rushwin Dortley", country: "África do Sul", pos: "ZAG" },
+            { name: "Grant Kekana", country: "África do Sul", pos: "ZAG" },
+            { name: "Mothobi Mvala", country: "África do Sul", pos: "ZAG" },
+            { name: "Nkosikhona Ongazi", country: "África do Sul", pos: "ZAG" },
+            { name: "Siyabonga Ngezana", country: "África do Sul", pos: "ZAG" },
+            { name: "Teboho Mokoena", country: "África do Sul", pos: "MEI" },
+            { name: "Bathusi Aubaas", country: "África do Sul", pos: "MEI" },
+            { name: "Sphephelo Sithole", country: "África do Sul", pos: "MEI" },
+            { name: "Thalente Mbatha", country: "África do Sul", pos: "MEI" },
+            { name: "Luke Le Roux", country: "África do Sul", pos: "MEI" },
+            { name: "Patrick Maswanganyi", country: "África do Sul", pos: "MEI" },
+            { name: "Themba Zwane", country: "África do Sul", pos: "MEI" },
+            { name: "Jayden Adams", country: "África do Sul", pos: "MEI" },
+            { name: "Lyle Foster", country: "África do Sul", pos: "ATA" },
+            { name: "Oswin Appollis", country: "África do Sul", pos: "ATA" },
+            { name: "Iqraam Rayners", country: "África do Sul", pos: "ATA" },
+            { name: "Elias Mokwana", country: "África do Sul", pos: "ATA" },
+            { name: "Relebohile Mofokeng", country: "África do Sul", pos: "ATA" },
+            { name: "Percy Tau", country: "África do Sul", pos: "ATA" },
+
+            // NOVA ZELÂNDIA
+            { name: "Max Crocombe", country: "Nova Zelândia", pos: "GOL" },
+            { name: "Alex Paulsen", country: "Nova Zelândia", pos: "GOL" },
+            { name: "Michael Woud", country: "Nova Zelândia", pos: "GOL" },
+            { name: "Tyler Bindon", country: "Nova Zelândia", pos: "ZAG" },
+            { name: "Michael Boxall", country: "Nova Zelândia", pos: "ZAG" },
+            { name: "Liberato Cacace", country: "Nova Zelândia", pos: "LAT" },
+            { name: "Francis de Vries", country: "Nova Zelândia", pos: "LAT" },
+            { name: "Callan Elliot", country: "Nova Zelândia", pos: "LAT" },
+            { name: "Tim Payne", country: "Nova Zelândia", pos: "LAT" },
+            { name: "Nando Pijnaker", country: "Nova Zelândia", pos: "ZAG" },
+            { name: "Tommy Smith", country: "Nova Zelândia", pos: "ZAG" },
+            { name: "Finn Surman", country: "Nova Zelândia", pos: "ZAG" },
+            { name: "Lachlan Bayliss", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Joe Bell", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Matt Garbett", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Ben Old", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Alex Rufer", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Sarpreet Singh", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Marko Stamenic", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Ryan Thomas", country: "Nova Zelândia", pos: "MEI" },
+            { name: "Kosta Barbarouses", country: "Nova Zelândia", pos: "ATA" },
+            { name: "Eli Just", country: "Nova Zelândia", pos: "ATA" },
+            { name: "Callum McCowatt", country: "Nova Zelândia", pos: "ATA" },
+            { name: "Jesse Randall", country: "Nova Zelândia", pos: "ATA" },
+            { name: "Ben Waine", country: "Nova Zelândia", pos: "ATA" },
+            { name: "Chris Wood", country: "Nova Zelândia", pos: "ATA" },
+
+            // França
+            { name: "Mike Maignan", country: "França", pos: "GOL" },
+            { name: " Robin Risser", country: "França", pos: "GOL" },
+            { name: " Brice Samba", country: "França", pos: "GOL" },
+            { name: "Lucas Digne", country: "França", pos: "LAT" },
+            { name: "Malo Gusto", country: "França", pos: "LAT" },
+            { name: "Lucas Hernandez", country: "França", pos: "ZAG" },
+            { name: "Theo Hernandez", country: "França", pos: "LAT" },
+            { name: "Ibrahima Konaté", country: "França", pos: "ZAG" },
+            { name: "Jules Koundé", country: "França", pos: "ZAG" },
+            { name: "Maxence Lacroix", country: "França", pos: "ZAG" },
+            { name: "William Saliba", country: "França", pos: "ZAG" },
+            { name: "Dayot Upamecano", country: "França", pos: "ZAG" },
+            { name: "N'Golo Kanté", country: "França", pos: "MEI" },
+            { name: "Manu Koné", country: "França", pos: "MEI" },
+            { name: "Adrien Rabiot", country: "França", pos: "MEI" },
+            { name: "Aurélien Tchouaméni", country: "França", pos: "MEI" },
+            { name: "Warren Zaïre-Emery", country: "França", pos: "MEI" },
+            { name: "Maghnes Akliouche", country: "França", pos: "ATA" },
+            { name: "Bradley Barcola", country: "França", pos: "ATA" },
+            { name: "Rayan Cherki", country: "França", pos: "ATA" },
+            { name: "Ousmane Dembélé", country: "França", pos: "ATA" },
+            { name: "Désiré Doué", country: "França", pos: "ATA" },
+            { name: "Jean-Philippe Mateta", country: "França", pos: "ATA" },
+            { name: "Kylian Mbappé", country: "França", pos: "ATA" },
+            { name: "Michael Olise", country: "França", pos: "ATA" },
+            { name: "Marcus Thuram", country: "França", pos: "ATA" },
+
+            // Espanha
+            { name: "Unai Simón", country: "Espanha", pos: "GOL" },
+            { name: "David Raya", country: "Espanha", pos: "GOL" },
+            { name: "Joan García", country: "Espanha", pos: "GOL" },
+
+            { name: "Marc Cucurella", country: "Espanha", pos: "LAT" },
+            { name: "Álex Grimaldo", country: "Espanha", pos: "LAT" },
+            { name: "Marcos Llorente", country: "Espanha", pos: "LAT" },
+            { name: "Pedro Porro", country: "Espanha", pos: "LAT" },
+            { name: "Marc Pubill", country: "Espanha", pos: "LAT" },
+
+            { name: "Pau Cubarsí", country: "Espanha", pos: "ZAG" },
+            { name: "Aymeric Laporte", country: "Espanha", pos: "ZAG" },
+            { name: "Eric García", country: "Espanha", pos: "ZAG" },
+
+            { name: "Pedri", country: "Espanha", pos: "MEI" },
+            { name: "Fabián Ruiz", country: "Espanha", pos: "MEI" },
+            { name: "Martín Zubimendi", country: "Espanha", pos: "MEI" },
+            { name: "Gavi", country: "Espanha", pos: "MEI" },
+            { name: "Rodri", country: "Espanha", pos: "MEI" },
+            { name: "Álex Baena", country: "Espanha", pos: "MEI" },
+            { name: "Mikel Merino", country: "Espanha", pos: "MEI" },
+
+            { name: "Mikel Oyarzabal", country: "Espanha", pos: "ATA" },
+            { name: "Dani Olmo", country: "Espanha", pos: "ATA" },
+            { name: "Nico Williams", country: "Espanha", pos: "ATA" },
+            { name: "Yeremy Pino", country: "Espanha", pos: "ATA" },
+            { name: "Ferran Torres", country: "Espanha", pos: "ATA" },
+            { name: "Borja Iglesias", country: "Espanha", pos: "ATA" },
+            { name: "Víctor Muñoz", country: "Espanha", pos: "ATA" },
+            { name: "Lamine Yamal", country: "Espanha", pos: "ATA" },
+           
+            // Escócia
+            { name: "Craig Gordon", country: "Escócia", pos: "GOL" },
+            { name: "Angus Gunn", country: "Escócia", pos: "GOL" },
+            { name: "Liam Kelly", country: "Escócia", pos: "GOL" },
+
+            { name: "Aaron Hickey", country: "Escócia", pos: "LAT" },
+            { name: "Nathan Patterson", country: "Escócia", pos: "LAT" },
+            { name: "Anthony Ralston", country: "Escócia", pos: "LAT" },
+            { name: "Andy Robertson", country: "Escócia", pos: "LAT" },
+            { name: "Kieran Tierney", country: "Escócia", pos: "LAT" },
+
+            { name: "Grant Hanley", country: "Escócia", pos: "ZAG" },
+            { name: "Jack Hendry", country: "Escócia", pos: "ZAG" },
+            { name: "Dom Hyam", country: "Escócia", pos: "ZAG" },
+            { name: "Scott McKenna", country: "Escócia", pos: "ZAG" },
+            { name: "John Souttar", country: "Escócia", pos: "ZAG" },
+
+            { name: "Ryan Christie", country: "Escócia", pos: "MEI" },
+            { name: "Findlay Curtis", country: "Escócia", pos: "MEI" },
+            { name: "Lewis Ferguson", country: "Escócia", pos: "MEI" },
+            { name: "Ben Doak", country: "Escócia", pos: "MEI" },
+            { name: "Tyler Fletcher", country: "Escócia", pos: "MEI" },
+            { name: "John McGinn", country: "Escócia", pos: "MEI" },
+            { name: "Kenny McLean", country: "Escócia", pos: "MEI" },
+            { name: "Scott McTominay", country: "Escócia", pos: "MEI" },
+
+            { name: "Che Adams", country: "Escócia", pos: "ATA" },
+            { name: "Lyndon Dykes", country: "Escócia", pos: "ATA" },
+            { name: "George Hirst", country: "Escócia", pos: "ATA" },
+            { name: "Lawrence Shankland", country: "Escócia", pos: "ATA" },
+            { name: "Ross Stewart", country: "Escócia", pos: "ATA" },
+
+            // Inglaterra
+            { name: "Jordan Pickford", country: "Inglaterra", pos: "GOL" },
+            { name: "Dean Henderson", country: "Inglaterra", pos: "GOL" },
+            { name: "James Trafford", country: "Inglaterra", pos: "GOL" },
+
+            { name: "Reece James", country: "Inglaterra", pos: "LAT" },
+            { name: "Nico O'Reilly", country: "Inglaterra", pos: "LAT" },
+            { name: "Djed Spence", country: "Inglaterra", pos: "LAT" },
+            { name: "Tino Livramento", country: "Inglaterra", pos: "LAT" },
+
+            { name: "Ezri Konsa", country: "Inglaterra", pos: "ZAG" },
+            { name: "Jarell Quansah", country: "Inglaterra", pos: "ZAG" },
+            { name: "John Stones", country: "Inglaterra", pos: "ZAG" },
+            { name: "Marc Guehi", country: "Inglaterra", pos: "ZAG" },
+            { name: "Dan Burn", country: "Inglaterra", pos: "ZAG" },
+
+            { name: "Declan Rice", country: "Inglaterra", pos: "MEI" },
+            { name: "Elliot Anderson", country: "Inglaterra", pos: "MEI" },
+            { name: "Kobbie Mainoo", country: "Inglaterra", pos: "MEI" },
+            { name: "Jordan Henderson", country: "Inglaterra", pos: "MEI" },
+            { name: "Morgan Rogers", country: "Inglaterra", pos: "MEI" },
+            { name: "Jude Bellingham", country: "Inglaterra", pos: "MEI" },
+            { name: "Eberechi Eze", country: "Inglaterra", pos: "MEI" },
+
+            { name: "Harry Kane", country: "Inglaterra", pos: "ATA" },
+            { name: "Ivan Toney", country: "Inglaterra", pos: "ATA" },
+            { name: "Ollie Watkins", country: "Inglaterra", pos: "ATA" },
+            { name: "Bukayo Saka", country: "Inglaterra", pos: "ATA" },
+            { name: "Marcus Rashford", country: "Inglaterra", pos: "ATA" },
+            { name: "Anthony Gordon", country: "Inglaterra", pos: "ATA" },
+            { name: "Noni Madueke", country: "Inglaterra", pos: "ATA" },
+
+            // Portugal
+            { name: "Diogo Costa", country: "Portugal", pos: "GOL" },
+            { name: "José Sá", country: "Portugal", pos: "GOL" },
+            { name: "Rui Silva", country: "Portugal", pos: "GOL" },
+            { name: "Ricardo Velho", country: "Portugal", pos: "GOL" },
+
+            { name: "Diogo Dalot", country: "Portugal", pos: "LAT" },
+            { name: "Matheus Nunes", country: "Portugal", pos: "LAT" },
+            { name: "Nélson Semedo", country: "Portugal", pos: "LAT" },
+            { name: "João Cancelo", country: "Portugal", pos: "LAT" },
+            { name: "Nuno Mendes", country: "Portugal", pos: "LAT" },
+
+            { name: "Gonçalo Inácio", country: "Portugal", pos: "ZAG" },
+            { name: "Renato Veiga", country: "Portugal", pos: "ZAG" },
+            { name: "Rúben Dias", country: "Portugal", pos: "ZAG" },
+            { name: "Tomás Araújo", country: "Portugal", pos: "ZAG" },
+
+            { name: "Rúben Neves", country: "Portugal", pos: "MEI" },
+            { name: "Samuel Costa", country: "Portugal", pos: "MEI" },
+            { name: "João Neves", country: "Portugal", pos: "MEI" },
+            { name: "Vitinha", country: "Portugal", pos: "MEI" },
+            { name: "Bruno Fernandes", country: "Portugal", pos: "MEI" },
+            { name: "Bernardo Silva", country: "Portugal", pos: "MEI" },
+
+            { name: "João Félix", country: "Portugal", pos: "ATA" },
+            { name: "Francisco Trincão", country: "Portugal", pos: "ATA" },
+            { name: "Francisco Conceição", country: "Portugal", pos: "ATA" },
+            { name: "Pedro Neto", country: "Portugal", pos: "ATA" },
+            { name: "Rafael Leão", country: "Portugal", pos: "ATA" },
+            { name: "Gonçalo Guedes", country: "Portugal", pos: "ATA" },
+            { name: "Gonçalo Ramos", country: "Portugal", pos: "ATA" },
+            { name: "Cristiano Ronaldo", country: "Portugal", pos: "ATA" },
+
+            // Holanda
+            { name: "Mark Flekken", country: "Holanda", pos: "GOL" },
+            { name: "Robin Roefs", country: "Holanda", pos: "GOL" },
+            { name: "Bart Verbruggen", country: "Holanda", pos: "GOL" },
+
+            { name: "Denzel Dumfries", country: "Holanda", pos: "LAT" },
+            { name: "Jorrel Hato", country: "Holanda", pos: "LAT" },
+            { name: "Jurriën Timber", country: "Holanda", pos: "LAT" },
+
+            { name: "Nathan Aké", country: "Holanda", pos: "ZAG" },
+            { name: "Virgil van Dijk", country: "Holanda", pos: "ZAG" },
+            { name: "Jan Paul van Hecke", country: "Holanda", pos: "ZAG" },
+            { name: "Micky van de Ven", country: "Holanda", pos: "ZAG" },
+
+            { name: "Ryan Gravenberch", country: "Holanda", pos: "MEI" },
+            { name: "Frenkie de Jong", country: "Holanda", pos: "MEI" },
+            { name: "Teun Koopmeiners", country: "Holanda", pos: "MEI" },
+            { name: "Tijjani Reijnders", country: "Holanda", pos: "MEI" },
+            { name: "Marten de Roon", country: "Holanda", pos: "MEI" },
+            { name: "Guus Til", country: "Holanda", pos: "MEI" },
+            { name: "Quinten Timber", country: "Holanda", pos: "MEI" },
+            { name: "Mats Wieffer", country: "Holanda", pos: "MEI" },
+
+            { name: "Memphis Depay", country: "Holanda", pos: "ATA" },
+            { name: "Brian Brobbey", country: "Holanda", pos: "ATA" },
+            { name: "Cody Gakpo", country: "Holanda", pos: "ATA" },
+            { name: "Justin Kluivert", country: "Holanda", pos: "ATA" },
+            { name: "Noa Lang", country: "Holanda", pos: "ATA" },
+            { name: "Donyell Malen", country: "Holanda", pos: "ATA" },
+            { name: "Crysencio Summerville", country: "Holanda", pos: "ATA" },
+            { name: "Wout Weghorst", country: "Holanda", pos: "ATA" },
+
+            // Noruega
+            { name: "Egil Selvik", country: "Noruega", pos: "GOL" },
+            { name: "Orjan Nyland", country: "Noruega", pos: "GOL" },
+            { name: "Sander Tangvik", country: "Noruega", pos: "GOL" },
+
+            { name: "Fredrik Bjorkan", country: "Noruega", pos: "LAT" },
+            { name: "Holmgren Pedersen", country: "Noruega", pos: "LAT" },
+            { name: "Julian Ryerson", country: "Noruega", pos: "LAT" },
+
+            { name: "Kristoffer Ajer", country: "Noruega", pos: "ZAG" },
+            { name: "Henrik Falchener", country: "Noruega", pos: "ZAG" },
+            { name: "Sondre Langas", country: "Noruega", pos: "ZAG" },
+            { name: "Torbjorn Heggem", country: "Noruega", pos: "ZAG" },
+            { name: "Leo Ostigard", country: "Noruega", pos: "ZAG" },
+
+            { name: "David Moller", country: "Noruega", pos: "MEI" },
+            { name: "Martin Odegaard", country: "Noruega", pos: "MEI" },
+            { name: "Patrick Berg", country: "Noruega", pos: "MEI" },
+            { name: "Kristian Thorstvedt", country: "Noruega", pos: "MEI" },
+            { name: "Thelo Aasgaard", country: "Noruega", pos: "MEI" },
+            { name: "Fredrik Aursnes", country: "Noruega", pos: "MEI" },
+            { name: "Sander Berge", country: "Noruega", pos: "MEI" },
+            { name: "Morten Thorsby", country: "Noruega", pos: "MEI" },
+
+            { name: "Strand Larsen", country: "Noruega", pos: "ATA" },
+            { name: "Oscar Bobb", country: "Noruega", pos: "ATA" },
+            { name: "Erling Haaland", country: "Noruega", pos: "ATA" },
+            { name: "Andreas Schjelderup", country: "Noruega", pos: "ATA" },
+            { name: "Jens Petter Hauge", country: "Noruega", pos: "ATA" },
+            { name: "Antonio Nusa", country: "Noruega", pos: "ATA" },
+            { name: "Alexander Sorloth", country: "Noruega", pos: "ATA" },
+
+            // Suécia
+            { name: "Viktor Johansson", country: "Suécia", pos: "GOL" },
+            { name: "Kristoffer Nordfeldt", country: "Suécia", pos: "GOL" },
+            { name: "Jacob Widell Zetterström", country: "Suécia", pos: "GOL" },
+
+            { name: "Gabriel Gudmundsson", country: "Suécia", pos: "LAT" },
+            { name: "Herman Johansson", country: "Suécia", pos: "LAT" },
+            { name: "Elliot Stroud", country: "Suécia", pos: "LAT" },
+            { name: "Daniel Svensson", country: "Suécia", pos: "LAT" },
+
+            { name: "Hjalmar Ekdal", country: "Suécia", pos: "ZAG" },
+            { name: "Isak Hien", country: "Suécia", pos: "ZAG" },
+            { name: "Gustaf Lagerbielke", country: "Suécia", pos: "ZAG" },
+            { name: "Victor Nilsson Lindelöf", country: "Suécia", pos: "ZAG" },
+            { name: "Eric Smith", country: "Suécia", pos: "ZAG" },
+            { name: "Carl Starfelt", country: "Suécia", pos: "ZAG" },
+
+            { name: "Yasin Ayari", country: "Suécia", pos: "MEI" },
+            { name: "Lucas Bergvall", country: "Suécia", pos: "MEI" },
+            { name: "Jesper Karlström", country: "Suécia", pos: "MEI" },
+            { name: "Mattias Svanberg", country: "Suécia", pos: "MEI" },
+            { name: "Besfort Zeneli", country: "Suécia", pos: "MEI" },
+
+            { name: "Taha Ali", country: "Suécia", pos: "ATA" },
+            { name: "Alexander Bernhardsson", country: "Suécia", pos: "ATA" },
+            { name: "Anthony Elanga", country: "Suécia", pos: "ATA" },
+            { name: "Viktor Gyökeres", country: "Suécia", pos: "ATA" },
+            { name: "Alexander Isak", country: "Suécia", pos: "ATA" },
+            { name: "Gustaf Nilsson", country: "Suécia", pos: "ATA" },
+            { name: "Benjamin Nygren", country: "Suécia", pos: "ATA" },
+            { name: "Ken Sema", country: "Suécia", pos: "ATA" },
+
+            // Suíça
+            { name: "Marvin Keller", country: "Suíça", pos: "GOL" },
+            { name: "Gregor Kobel", country: "Suíça", pos: "GOL" },
+            { name: "Yvon Mvogo", country: "Suíça", pos: "GOL" },
+
+            { name: "Miro Muheim", country: "Suíça", pos: "LAT" },
+            { name: "Ricardo Rodriguez", country: "Suíça", pos: "LAT" },
+            { name: "Silvan Widmer", country: "Suíça", pos: "LAT" },
+
+            { name: "Manuel Akanji", country: "Suíça", pos: "ZAG" },
+            { name: "Aurèle Amenda", country: "Suíça", pos: "ZAG" },
+            { name: "Eray Comert", country: "Suíça", pos: "ZAG" },
+            { name: "Nico Elvedi", country: "Suíça", pos: "ZAG" },
+            { name: "Luca Jaquez", country: "Suíça", pos: "ZAG" },
+
+            { name: "Michel Aebischer", country: "Suíça", pos: "MEI" },
+            { name: "Remo Freuler", country: "Suíça", pos: "MEI" },
+            { name: "Ardon Jashari", country: "Suíça", pos: "MEI" },
+            { name: "Johan Manzambi", country: "Suíça", pos: "MEI" },
+            { name: "Djibril Sow", country: "Suíça", pos: "MEI" },
+            { name: "Granit Xhaka", country: "Suíça", pos: "MEI" },
+            { name: "Denis Zakaria", country: "Suíça", pos: "MEI" },
+
+            { name: "Zeki Amdouni", country: "Suíça", pos: "ATA" },
+            { name: "Breel Embolo", country: "Suíça", pos: "ATA" },
+            { name: "Christian Fassnacht", country: "Suíça", pos: "ATA" },
+            { name: "Cedric Itten", country: "Suíça", pos: "ATA" },
+            { name: "Dan Ndoye", country: "Suíça", pos: "ATA" },
+            { name: "Noah Okafor", country: "Suíça", pos: "ATA" },
+            { name: "Fabian Rieder", country: "Suíça", pos: "ATA" },
+            { name: "Ruben Vargas", country: "Suíça", pos: "ATA" },
+
+            // República Tcheca
+            { name: "Lukáš Horníček", country: "República Tcheca", pos: "GOL" },
+            { name: "Matěj Kovář", country: "República Tcheca", pos: "GOL" },
+            { name: "Jindřich Staněk", country: "República Tcheca", pos: "GOL" },
+
+            { name: "Vladimír Coufal", country: "República Tcheca", pos: "LAT" },
+            { name: "David Douděra", country: "República Tcheca", pos: "LAT" },
+            { name: "David Jurásek", country: "República Tcheca", pos: "LAT" },
+            { name: "Jaroslav Zelený", country: "República Tcheca", pos: "LAT" },
+
+            { name: "Tomáš Holeš", country: "República Tcheca", pos: "ZAG" },
+            { name: "Robin Hranáč", country: "República Tcheca", pos: "ZAG" },
+            { name: "Štěpán Chaloupek", country: "República Tcheca", pos: "ZAG" },
+            { name: "Ladislav Krejčí", country: "República Tcheca", pos: "ZAG" },
+            { name: "David Zima", country: "República Tcheca", pos: "ZAG" },
+
+            { name: "Lukáš Červ", country: "República Tcheca", pos: "MEI" },
+            { name: "Vladimír Darida", country: "República Tcheca", pos: "MEI" },
+            { name: "Lukáš Provod", country: "República Tcheca", pos: "MEI" },
+            { name: "Michal Sadílek", country: "República Tcheca", pos: "MEI" },
+            { name: "Hugo Sochůrek", country: "República Tcheca", pos: "MEI" },
+            { name: "Alexandr Sojka", country: "República Tcheca", pos: "MEI" },
+            { name: "Tomáš Souček", country: "República Tcheca", pos: "MEI" },
+            { name: "Pavel Šulc", country: "República Tcheca", pos: "MEI" },
+            { name: "Denis Višinský", country: "República Tcheca", pos: "MEI" },
+
+            { name: "Adam Hložek", country: "República Tcheca", pos: "ATA" },
+            { name: "Tomáš Chorý", country: "República Tcheca", pos: "ATA" },
+            { name: "Mojmír Chytil", country: "República Tcheca", pos: "ATA" },
+            { name: "Patrik Schick", country: "República Tcheca", pos: "ATA" },
+            { name: "Jan Kuchta", country: "República Tcheca", pos: "ATA" },
+
+            // Turquia
+            { name: "Altay Bayindir", country: "Turquia", pos: "GOL" },
+            { name: "Mert Günok", country: "Turquia", pos: "GOL" },
+            { name: "Ugurcan Cakir", country: "Turquia", pos: "GOL" },
+
+            { name: "Eren Elmalı", country: "Turquia", pos: "LAT" },
+            { name: "Ferdi Kadıoğlu", country: "Turquia", pos: "LAT" },
+            { name: "Mert Müldür", country: "Turquia", pos: "LAT" },
+            { name: "Zeki Celik", country: "Turquia", pos: "LAT" },
+
+            { name: "Abdulkerim Bardakci", country: "Turquia", pos: "ZAG" },
+            { name: "Caglar Soyuncu", country: "Turquia", pos: "ZAG" },
+            { name: "Merih Demiral", country: "Turquia", pos: "ZAG" },
+            { name: "Ozan Kabak", country: "Turquia", pos: "ZAG" },
+            { name: "Akaydin", country: "Turquia", pos: "ZAG" },
+
+            { name: "Hakan Calhanoglu", country: "Turquia", pos: "MEI" },
+            { name: "Ismail Yuksek", country: "Turquia", pos: "MEI" },
+            { name: "Kaan Ayhan", country: "Turquia", pos: "MEI" },
+            { name: "Orkun Kökçü", country: "Turquia", pos: "MEI" },
+            { name: "Salih Ozcan", country: "Turquia", pos: "MEI" },
+
+            { name: "Arda Güler", country: "Turquia", pos: "ATA" },
+            { name: "Barış Alper Yılmaz", country: "Turquia", pos: "ATA" },
+            { name: "Can Uzun", country: "Turquia", pos: "ATA" },
+            { name: "Deniz Gül", country: "Turquia", pos: "ATA" },
+            { name: "Irfan Can Kahveci", country: "Turquia", pos: "ATA" },
+            { name: "Kenan Yildiz", country: "Turquia", pos: "ATA" },
+            { name: "Kerem Akturkoglu", country: "Turquia", pos: "ATA" },
+            { name: "Oguz Aydin", country: "Turquia", pos: "ATA" },
+            { name: "Yunus Akgun", country: "Turquia", pos: "ATA" },
+
+            // Arábia Saudita
+            { name: "Ahmed Al Kassar", country: "Arábia Saudita", pos: "GOL" },
+            { name: "Mohammed Al Owais", country: "Arábia Saudita", pos: "GOL" },
+            { name: "Nawaf Al Aqidi", country: "Arábia Saudita", pos: "GOL" },
+
+            { name: "Saud Abdulhamid", country: "Arábia Saudita", pos: "LAT" },
+            { name: "Mohammed Abu Al Shamat", country: "Arábia Saudita", pos: "LAT" },
+            { name: "Khalid Al Ghannam", country: "Arábia Saudita", pos: "LAT" },
+            { name: "Moteb Al Harbi", country: "Arábia Saudita", pos: "LAT" },
+            { name: "Nawaf Boushal", country: "Arábia Saudita", pos: "LAT" },
+            { name: "Ali Majrashi", country: "Arábia Saudita", pos: "LAT" },
+
+            { name: "Abdulelah Al Amri", country: "Arábia Saudita", pos: "ZAG" },
+            { name: "Hassan Kadesh", country: "Arábia Saudita", pos: "ZAG" },
+            { name: "Ali Lajami", country: "Arábia Saudita", pos: "ZAG" },
+            { name: "Hassan Tambakti", country: "Arábia Saudita", pos: "ZAG" },
+            { name: "Jehad Thikri", country: "Arábia Saudita", pos: "ZAG" },
+
+            { name: "Nasser Al Dawsari", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Alaa Al Hajji", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Ziyad Al Johani", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Musab Al Juwayr", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Abdullah Al Khaibari", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Mohammed Kanno", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Sultan Mandash", country: "Arábia Saudita", pos: "MEI" },
+            { name: "Ayman Yahya", country: "Arábia Saudita", pos: "MEI" },
+
+            { name: "Feras Al Brikan", country: "Arábia Saudita", pos: "ATA" },
+            { name: "Salem Al Dawsari", country: "Arábia Saudita", pos: "ATA" },
+            { name: "Abdullah Al Hamdan", country: "Arábia Saudita", pos: "ATA" },
+            { name: "Saleh Al Shehri", country: "Arábia Saudita", pos: "ATA" },
+
+            // Austrália
+            { name: "Patrick Beach", country: "Austrália", pos: "GOL" },
+            { name: "Paul Izzo", country: "Austrália", pos: "GOL" },
+            { name: "Maty Ryan", country: "Austrália", pos: "GOL" },
+
+            { name: "Aziz Behich", country: "Austrália", pos: "LAT" },
+            { name: "Jordan Bos", country: "Austrália", pos: "LAT" },
+            { name: "Jason Geria", country: "Austrália", pos: "LAT" },
+            { name: "Jacob Italiano", country: "Austrália", pos: "LAT" },
+
+            { name: "Cameron Burgess", country: "Austrália", pos: "ZAG" },
+            { name: "Alessandro Circati", country: "Austrália", pos: "ZAG" },
+            { name: "Milos Degenek", country: "Austrália", pos: "ZAG" },
+            { name: "Lucas Herrington", country: "Austrália", pos: "ZAG" },
+            { name: "Harry Souttar", country: "Austrália", pos: "ZAG" },
+            { name: "Kai Trewin", country: "Austrália", pos: "ZAG" },
+
+            { name: "Cameron Devlin", country: "Austrália", pos: "MEI" },
+            { name: "Ajdin Hrustic", country: "Austrália", pos: "MEI" },
+            { name: "Jackson Irvine", country: "Austrália", pos: "MEI" },
+            { name: "Connor Metcalfe", country: "Austrália", pos: "MEI" },
+            { name: "Paul Okon-Engstler", country: "Austrália", pos: "MEI" },
+            { name: "Aiden O'Neill", country: "Austrália", pos: "MEI" },
+
+            { name: "Nestory Irankunda", country: "Austrália", pos: "ATA" },
+            { name: "Mathew Leckie", country: "Austrália", pos: "ATA" },
+            { name: "Awer Mabil", country: "Austrália", pos: "ATA" },
+            { name: "Mohamed Toure", country: "Austrália", pos: "ATA" },
+            { name: "Nishan Velupillay", country: "Austrália", pos: "ATA" },
+            { name: "Cristian Volpato", country: "Austrália", pos: "ATA" },
+            { name: "Tete Yengi", country: "Austrália", pos: "ATA" },
+
+            // Catar
+            { name: "Mahmoud Abunada", country: "Catar", pos: "GOL" },
+            { name: "Meshaal Barsham", country: "Catar", pos: "GOL" },
+            { name: "Salah Zakaria", country: "Catar", pos: "GOL" },
+
+            { name: "Ayoub Al-Alawi", country: "Catar", pos: "LAT" },
+            { name: "Homam Al-Amin", country: "Catar", pos: "LAT" },
+            { name: "Pedro Miguel", country: "Catar", pos: "LAT" },
+            { name: "Al-Hashmi Al-Hussain", country: "Catar", pos: "LAT" },
+            { name: "Sultan Al-Brake", country: "Catar", pos: "LAT" },
+
+            { name: "Boualem Khoukhi", country: "Catar", pos: "ZAG" },
+            { name: "Lucas Mendes", country: "Catar", pos: "ZAG" },
+            { name: "Issa Laye", country: "Catar", pos: "ZAG" },
+
+            { name: "Assim Madibo", country: "Catar", pos: "MEI" },
+            { name: "Abdulaziz Hatem", country: "Catar", pos: "MEI" },
+            { name: "Ahmed Fathy", country: "Catar", pos: "MEI" },
+            { name: "Karim Boudiaf", country: "Catar", pos: "MEI" },
+            { name: "Jassem Gaber", country: "Catar", pos: "MEI" },
+            { name: "Mohamed Mannaj", country: "Catar", pos: "MEI" },
+
+            { name: "Ahmed Al-Ganehi", country: "Catar", pos: "ATA" },
+            { name: "Ahmed Alaa", country: "Catar", pos: "ATA" },
+            { name: "Akram Afif", country: "Catar", pos: "ATA" },
+            { name: "AlMoez Ali", country: "Catar", pos: "ATA" },
+            { name: "Edmilson Junior", country: "Catar", pos: "ATA" },
+            { name: "Hasan Al-Haydos", country: "Catar", pos: "ATA" },
+            { name: "Mohammed Muntari", country: "Catar", pos: "ATA" },
+            { name: "Tahsin Mohammed", country: "Catar", pos: "ATA" },
+            { name: "Youssef Abdulrazzaq", country: "Catar", pos: "ATA" },
+
+            // Coreia do Sul
+            { name: "Kim Seunggyu", country: "Coreia do Sul", pos: "GOL" },
+            { name: "Song Bumkeun", country: "Coreia do Sul", pos: "GOL" },
+            { name: "Jo Hyeonwoo", country: "Coreia do Sul", pos: "GOL" },
+
+            { name: "Kim Moonhwan", country: "Coreia do Sul", pos: "LAT" },
+            { name: "Seol Youngwoo", country: "Coreia do Sul", pos: "LAT" },
+            { name: "Lee Kihyuk", country: "Coreia do Sul", pos: "LAT" },
+            { name: "Lee Taeseok", country: "Coreia do Sul", pos: "LAT" },
+
+            { name: "Kim Min-jae", country: "Coreia do Sul", pos: "ZAG" },
+            { name: "Kim Taehyeon", country: "Coreia do Sul", pos: "ZAG" },
+            { name: "Park Jinseob", country: "Coreia do Sul", pos: "ZAG" },
+            { name: "Jens Castrop", country: "Coreia do Sul", pos: "ZAG" },
+            { name: "Lee Hanbeom", country: "Coreia do Sul", pos: "ZAG" },
+            { name: "Cho Yumin", country: "Coreia do Sul", pos: "ZAG" },
+
+            { name: "Kim Jingyu", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Bae Junho", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Paik Seungho", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Yang Hyunjun", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Eom Jisung", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Lee Kang-in", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Lee Donggyeong", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Lee Jaesung", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Hwang Inbeom", country: "Coreia do Sul", pos: "MEI" },
+            { name: "Hwang Heechan", country: "Coreia do Sul", pos: "MEI" },
+
+            { name: "Son Heung-min", country: "Coreia do Sul", pos: "ATA" },
+            { name: "Oh Hyeongyu", country: "Coreia do Sul", pos: "ATA" },
+            { name: "Cho Gue-sung", country: "Coreia do Sul", pos: "ATA" },
+
+            // Irã
+            { name: "Alireza Beyranvand", country: "Irã", pos: "GOL" },
+            { name: "Hosein Hoseini", country: "Irã", pos: "GOL" },
+            { name: "Payam Niazmand", country: "Irã", pos: "GOL" },
+
+            { name: "Ehsan Hajisafi", country: "Irã", pos: "LAT" },
+            { name: "Milad Mohammadi", country: "Irã", pos: "LAT" },
+            { name: "Saleh Hardani", country: "Irã", pos: "LAT" },
+            { name: "Ramin Rezaeiyan", country: "Irã", pos: "LAT" },
+
+            { name: "Shoja Khalilzadeh", country: "Irã", pos: "ZAG" },
+            { name: "Hosein Kanaani", country: "Irã", pos: "ZAG" },
+            { name: "Ali Nemati", country: "Irã", pos: "ZAG" },
+            { name: "Daniyal Eiri", country: "Irã", pos: "ZAG" },
+
+            { name: "Saman Ghodoos", country: "Irã", pos: "MEI" },
+            { name: "Saeid Ezatollahi", country: "Irã", pos: "MEI" },
+            { name: "Rouzbeh Cheshmi", country: "Irã", pos: "MEI" },
+            { name: "Amir Mohammad Razagah Niya", country: "Irã", pos: "MEI" },
+            { name: "Mohammad Ghorbani", country: "Irã", pos: "MEI" },
+            { name: "Mehdi Ghayedi", country: "Irã", pos: "MEI" },
+            { name: "Ariya Yousefi", country: "Irã", pos: "MEI" },
+            { name: "Alireza Jahanbakhsh", country: "Irã", pos: "MEI" },
+            { name: "Mehdi Torabi", country: "Irã", pos: "MEI" },
+            { name: "Mohammad Mohebbi", country: "Irã", pos: "MEI" },
+
+            { name: "Mehdi Taremi", country: "Irã", pos: "ATA" },
+            { name: "Amirhossein Hosseinzadeh", country: "Irã", pos: "ATA" },
+            { name: "Denis Dargahi", country: "Irã", pos: "ATA" },
+            { name: "Ali Alipour", country: "Irã", pos: "ATA" },
+            { name: "Shahriyar Moghanloo", country: "Irã", pos: "ATA" },
+
+            // Iraque
+            { name: "Jalal Hassan", country: "Iraque", pos: "GOL" },
+            { name: "Ahmed Basil", country: "Iraque", pos: "GOL" },
+            { name: "Fahad Talib", country: "Iraque", pos: "GOL" },
+
+            { name: "Mirkhas Doski", country: "Iraque", pos: "LAT" },
+            { name: "Ahmed Yahya", country: "Iraque", pos: "LAT" },
+            { name: "Hussein Ali", country: "Iraque", pos: "LAT" },
+            { name: "Mustafa Saadoun", country: "Iraque", pos: "LAT" },
+
+            { name: "Manaf Younis", country: "Iraque", pos: "ZAG" },
+            { name: "Akam Hashim", country: "Iraque", pos: "ZAG" },
+            { name: "Zaid Tahsin", country: "Iraque", pos: "ZAG" },
+            { name: "Rebin Sulaka", country: "Iraque", pos: "ZAG" },
+            { name: "Frans Putros", country: "Iraque", pos: "ZAG" },
+
+            { name: "Aimar Sher", country: "Iraque", pos: "MEI" },
+            { name: "Zaid Ismail", country: "Iraque", pos: "MEI" },
+            { name: "Amir Al-Ammari", country: "Iraque", pos: "MEI" },
+            { name: "Kevin Yaqoub", country: "Iraque", pos: "MEI" },
+            { name: "Zidane Iqbal", country: "Iraque", pos: "MEI" },
+            { name: "Ahmed Qasim", country: "Iraque", pos: "MEI" },
+            { name: "Ibrahim Bayesh", country: "Iraque", pos: "MEI" },
+            { name: "Ali Jassim", country: "Iraque", pos: "MEI" },
+            { name: "Yousef Amin", country: "Iraque", pos: "MEI" },
+            { name: "Marco Faraj", country: "Iraque", pos: "MEI" },
+
+            { name: "Ali Al-Hamadi", country: "Iraque", pos: "ATA" },
+            { name: "Aymen Hussein", country: "Iraque", pos: "ATA" },
+            { name: "Mohanad Ali", country: "Iraque", pos: "ATA" },
+            { name: "Ali Youssef", country: "Iraque", pos: "ATA" },
+
+            // Japão
+            { name: "Zion Suzuki", country: "Japão", pos: "GOL" },
+            { name: "Keisuke Osako", country: "Japão", pos: "GOL" },
+            { name: "Tomoki Hayakawa", country: "Japão", pos: "GOL" },
+
+            { name: "Yukinari Sugawara", country: "Japão", pos: "LAT" },
+            { name: "Yuto Nagatomo", country: "Japão", pos: "LAT" },
+
+            { name: "Hiroki Ito", country: "Japão", pos: "ZAG" },
+            { name: "Junnosuke Suzuki", country: "Japão", pos: "ZAG" },
+            { name: "Ayumu Seko", country: "Japão", pos: "ZAG" },
+            { name: "Shogo Taniguchi", country: "Japão", pos: "ZAG" },
+            { name: "Tsuyoshi Watanabe", country: "Japão", pos: "ZAG" },
+            { name: "Ko Itakura", country: "Japão", pos: "ZAG" },
+            { name: "Takehiro Tomiyasu", country: "Japão", pos: "ZAG" },
+
+            { name: "Daichi Kamada", country: "Japão", pos: "MEI" },
+            { name: "Ao Tanaka", country: "Japão", pos: "MEI" },
+            { name: "Kaishu Sano", country: "Japão", pos: "MEI" },
+            { name: "Wataru Endo", country: "Japão", pos: "MEI" },
+            { name: "Keito Nakamura", country: "Japão", pos: "MEI" },
+            { name: "Daizen Maeda", country: "Japão", pos: "MEI" },
+            { name: "Ritsu Doan", country: "Japão", pos: "MEI" },
+            { name: "Yuito Suzuki", country: "Japão", pos: "MEI" },
+            { name: "Junya Ito", country: "Japão", pos: "MEI" },
+
+            { name: "Ayase Ueda", country: "Japão", pos: "ATA" },
+            { name: "Koki Ogawa", country: "Japão", pos: "ATA" },
+            { name: "Kento Shiogai", country: "Japão", pos: "ATA" },
+            { name: "Keisuke Goto", country: "Japão", pos: "ATA" },
+            { name: "Takefusa Kubo", country: "Japão", pos: "ATA" },
+
+            // Jordânia
+            { name: "Yazeed Abu Laila", country: "Jordânia", pos: "GOL" },
+            { name: "Abdullah Al-Fakhouri", country: "Jordânia", pos: "GOL" },
+            { name: "Nour Bani Attiah", country: "Jordânia", pos: "GOL" },
+
+            { name: "Saed Al-Rosan", country: "Jordânia", pos: "LAT" },
+            { name: "Husam Abu Dahab", country: "Jordânia", pos: "LAT" },
+            { name: "Ihsan Haddad", country: "Jordânia", pos: "LAT" },
+            { name: "Mohannad Abu Taha", country: "Jordânia", pos: "LAT" },
+
+            { name: "Abdallah Nasib", country: "Jordânia", pos: "ZAG" },
+            { name: "Yazan Al-Arab", country: "Jordânia", pos: "ZAG" },
+            { name: "Saleem Obaid", country: "Jordânia", pos: "ZAG" },
+            { name: "Mohammad Abualnadi", country: "Jordânia", pos: "ZAG" },
+            { name: "Anas Badawi", country: "Jordânia", pos: "ZAG" },
+            { name: "Mohammad Abu Hashish", country: "Jordânia", pos: "ZAG" },
+
+            { name: "Nour Al-Rawabdeh", country: "Jordânia", pos: "MEI" },
+            { name: "Nizar Al-Rashdan", country: "Jordânia", pos: "MEI" },
+            { name: "Ibrahim Sadeh", country: "Jordânia", pos: "MEI" },
+            { name: "Rajaei Ayed", country: "Jordânia", pos: "MEI" },
+            { name: "Amer Jamous", country: "Jordânia", pos: "MEI" },
+            { name: "Mohammad Al-Dawoud", country: "Jordânia", pos: "MEI" },
+
+            { name: "Mahmoud Al-Mardi", country: "Jordânia", pos: "ATA" },
+            { name: "Musa Al-Taamari", country: "Jordânia", pos: "ATA" },
+            { name: "Mohammad Abu Zrayq", country: "Jordânia", pos: "ATA" },
+            { name: "Ali Al-Azaizeh", country: "Jordânia", pos: "ATA" },
+            { name: "Odeh Fakhouri", country: "Jordânia", pos: "ATA" },
+            { name: "Ibrahim Sabra", country: "Jordânia", pos: "ATA" },
+            { name: "Ali Olwan", country: "Jordânia", pos: "ATA" },
+
+            // Uzbequistão
+            { name: "Otkir Yusupov", country: "Uzbequistão", pos: "GOL" },
+            { name: "Abduvohid Nematov", country: "Uzbequistão", pos: "GOL" },
+            { name: "Botirali Ergashev", country: "Uzbequistão", pos: "GOL" },
+
+            { name: "Hojiakbar Alijonov", country: "Uzbequistão", pos: "LAT" },
+            { name: "Farruh Sayfiyev", country: "Uzbequistão", pos: "LAT" },
+            { name: "Sherzod Nasrullayev", country: "Uzbequistão", pos: "LAT" },
+            { name: "Abdulla Abdullayev", country: "Uzbequistão", pos: "LAT" },
+
+            { name: "Abdukodir Husanov", country: "Uzbequistão", pos: "ZAG" },
+            { name: "Rustam Ashurmatov", country: "Uzbequistão", pos: "ZAG" },
+            { name: "Umar Eshmurodov", country: "Uzbequistão", pos: "ZAG" },
+            { name: "Avazbek Olmasaliyev", country: "Uzbequistão", pos: "ZAG" },
+            { name: "Jahongir Orozov", country: "Uzbequistão", pos: "ZAG" },
+            { name: "Behruz Karimov", country: "Uzbequistão", pos: "ZAG" },
+
+            { name: "Akmal Mozgovoy", country: "Uzbequistão", pos: "MEI" },
+            { name: "Otabek Shukurov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Jamshid Iskanderov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Odil Hamrobekov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Jaloliddin Masharipov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Oston O'runov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Dostonbek Hamdamov", country: "Uzbequistão", pos: "MEI" },
+            { name: "Aziz G'aniyev", country: "Uzbequistão", pos: "MEI" },
+            { name: "Abbosbek Fayzullayev", country: "Uzbequistão", pos: "MEI" },
+            { name: "Sherzod Esanov", country: "Uzbequistão", pos: "MEI" },
+
+            { name: "Eldor Shomurodov", country: "Uzbequistão", pos: "ATA" },
+            { name: "Igor Sergeyev", country: "Uzbequistão", pos: "ATA" },
+            { name: "Azizbek Omonov", country: "Uzbequistão", pos: "ATA" },
+            
+            // Cabo Verde
+            { name: "Josimar Dias", country: "Cabo Verde", pos: "GOL" },
+            { name: "Márcio da Rosa", country: "Cabo Verde", pos: "GOL" },
+            { name: "Carlos Santos", country: "Cabo Verde", pos: "GOL" },
+
+            { name: "Steven Moreira", country: "Cabo Verde", pos: "LAT" },
+            { name: "Wagner Pina", country: "Cabo Verde", pos: "LAT" },
+            { name: "Sidny Cabral", country: "Cabo Verde", pos: "LAT" },
+            { name: "Kelvin Pires", country: "Cabo Verde", pos: "LAT" },
+            { name: "Ianique Tavares", country: "Cabo Verde", pos: "LAT" },
+            { name: "Edilson Borges", country: "Cabo Verde", pos: "LAT" },
+
+            { name: "Logan Costa", country: "Cabo Verde", pos: "ZAG" },
+            { name: "Roberto Lopes", country: "Cabo Verde", pos: "ZAG" },
+
+            { name: "Jamiro Monteiro", country: "Cabo Verde", pos: "MEI" },
+            { name: "Deroy Duarte", country: "Cabo Verde", pos: "MEI" },
+            { name: "Kevin Pina", country: "Cabo Verde", pos: "MEI" },
+            { name: "Laros Duarte", country: "Cabo Verde", pos: "MEI" },
+            { name: "Telmo Arcanjo", country: "Cabo Verde", pos: "MEI" },
+            { name: "Yannick Semedo", country: "Cabo Verde", pos: "MEI" },
+            { name: "João Paulo Fernandes", country: "Cabo Verde", pos: "MEI" },
+
+            { name: "Garry Rodrigues", country: "Cabo Verde", pos: "ATA" },
+            { name: "Jovane Cabral", country: "Cabo Verde", pos: "ATA" },
+            { name: "Ryan Mendes", country: "Cabo Verde", pos: "ATA" },
+            { name: "Nuno da Costa", country: "Cabo Verde", pos: "ATA" },
+            { name: "Dailon Livramento", country: "Cabo Verde", pos: "ATA" },
+            { name: "Gilson Benchimol", country: "Cabo Verde", pos: "ATA" },
+            { name: "Willy Semedo", country: "Cabo Verde", pos: "ATA" },
+            { name: "Hélio Varela", country: "Cabo Verde", pos: "ATA" },
+
+            // RD Congo
+            { name: "Timothy Fayulu", country: "RD Congo", pos: "GOL" },
+            { name: "Lionel Mpasi", country: "RD Congo", pos: "GOL" },
+            { name: "Matthieu Epolo", country: "RD Congo", pos: "GOL" },
+
+            { name: "Aaron Wan-Bissaka", country: "RD Congo", pos: "LAT" },
+            { name: "Gédéon Kalulu", country: "RD Congo", pos: "LAT" },
+            { name: "Joris Kayembe", country: "RD Congo", pos: "LAT" },
+            { name: "Arthur Masuaku", country: "RD Congo", pos: "LAT" },
+
+            { name: "Steve Kapuadi", country: "RD Congo", pos: "ZAG" },
+            { name: "Rocky Bushiri", country: "RD Congo", pos: "ZAG" },
+            { name: "Axel Tuanzebe", country: "RD Congo", pos: "ZAG" },
+            { name: "Chancel Mbemba", country: "RD Congo", pos: "ZAG" },
+            { name: "Dylan Batubinsika", country: "RD Congo", pos: "ZAG" },
+
+            { name: "Noah Sadiki", country: "RD Congo", pos: "MEI" },
+            { name: "Samuel Moutoussamy", country: "RD Congo", pos: "MEI" },
+            { name: "Edo Kayembe", country: "RD Congo", pos: "MEI" },
+            { name: "Ngal'ayel Mukau", country: "RD Congo", pos: "MEI" },
+            { name: "Charles Pickel", country: "RD Congo", pos: "MEI" },
+            { name: "Nathanael Mbuku", country: "RD Congo", pos: "MEI" },
+            { name: "Brian Cipenga", country: "RD Congo", pos: "MEI" },
+            { name: "Theo Bongonda", country: "RD Congo", pos: "MEI" },
+            { name: "Gael Kakuta", country: "RD Congo", pos: "MEI" },
+
+            { name: "Meschack Elia", country: "RD Congo", pos: "ATA" },
+            { name: "Fiston Mayele", country: "RD Congo", pos: "ATA" },
+            { name: "Cédric Bakambu", country: "RD Congo", pos: "ATA" },
+            { name: "Simon Banza", country: "RD Congo", pos: "ATA" },
+            { name: "Yoane Wissa", country: "RD Congo", pos: "ATA" },
+
+            // Croácia
+            { name: "Dominik Livakovic", country: "Croácia", pos: "GOL" },
+            { name: "Dominik Kotarski", country: "Croácia", pos: "GOL" },
+            { name: "Ivor Pandur", country: "Croácia", pos: "GOL" },
+
+            { name: "Josip Stanisic", country: "Croácia", pos: "LAT" },
+
+            { name: "Josko Gvardiol", country: "Croácia", pos: "ZAG" },
+            { name: "Duje Caleta-Car", country: "Croácia", pos: "ZAG" },
+            { name: "Josip Sutalo", country: "Croácia", pos: "ZAG" },
+            { name: "Marin Pongracic", country: "Croácia", pos: "ZAG" },
+            { name: "Martin Erlic", country: "Croácia", pos: "ZAG" },
+            { name: "Luka Vuskovic", country: "Croácia", pos: "ZAG" },
+
+            { name: "Luka Modric", country: "Croácia", pos: "MEI" },
+            { name: "Mateo Kovacic", country: "Croácia", pos: "MEI" },
+            { name: "Mario Pasalic", country: "Croácia", pos: "MEI" },
+            { name: "Nikola Vlasic", country: "Croácia", pos: "MEI" },
+            { name: "Luka Sucic", country: "Croácia", pos: "MEI" },
+            { name: "Martin Baturina", country: "Croácia", pos: "MEI" },
+            { name: "Kristijan Jakic", country: "Croácia", pos: "MEI" },
+            { name: "Petar Sucic", country: "Croácia", pos: "MEI" },
+            { name: "Nikola Moro", country: "Croácia", pos: "MEI" },
+            { name: "Toni Fruk", country: "Croácia", pos: "MEI" },
+
+            { name: "Ivan Perisic", country: "Croácia", pos: "ATA" },
+            { name: "Andrej Kramaric", country: "Croácia", pos: "ATA" },
+            { name: "Ante Budimir", country: "Croácia", pos: "ATA" },
+            { name: "Marco Pasalic", country: "Croácia", pos: "ATA" },
+            { name: "Peter Musa", country: "Croácia", pos: "ATA" },
+            { name: "Igor Matanovic", country: "Croácia", pos: "ATA" },
+                      
+
+          
+            
+            
+
+
+
+        ];
+
+        // Mapeia IDs automaticamente
+        playersDatabase = realSquads.map((player, index) => ({
+            id: index + 1,
+            ...player
+        }));
+
+        document.getElementById('totalDatabase').innerText = playersDatabase.length;
+        setupCountryFilterDropdown();
+    }
+
+    function setupCountryFilterDropdown() {
+        const selectElement = document.getElementById('countryFilter');
+        selectElement.innerHTML = '<option value="">Todos os Países</option>';
+        
+        const countries = [...new Set(playersDatabase.map(p => p.country))].sort();
+        countries.forEach(country => {
+            if(country) {
+                const option = document.createElement('option');
+                option.value = country;
+                option.innerText = country;
+                selectElement.appendChild(option);
+            }
+        });
+    }
+
+    function initTeams() {
+        teams = [];
+        for (let i = 1; i <= TOTAL_TEAMS; i++) {
+            teams.push({
+                id: i,
+                name: `Seleção ${i}`,
+                players: [],
+                countriesSelected: new Set()
+            });
+        }
+    }
+
+    function renderTeams() {
+        const grid = document.getElementById('teamsGrid');
+        grid.innerHTML = '';
+
+        teams.forEach(team => {
+            const card = document.createElement('div');
+            card.className = 'team-card';
+
+            const headerHTML = `
+                <div class="team-header">
+                    <input type="text" class="team-title" value="${team.name}" onchange="updateTeamName(${team.id}, this.value)">
+                    <span class="counter">${team.players.length}/${TOTAL_SLOTS}</span>
+                </div>
+            `;
+
+            let positionsHTML = '';
+            Object.keys(LIMITS).forEach(pos => {
+                const currentPosPlayers = team.players.filter(p => p.pos === pos);
+                const limit = LIMITS[pos];
+
+                let slotsHTML = '';
+                currentPosPlayers.forEach(player => {
+                    slotsHTML += `
+                        <div class="player-tag">
+                            <span><b>[${player.country}]</b> ${player.name}</span>
+                            <button class="remove-btn" onclick="removePlayer(${team.id}, ${player.id})">×</button>
+                        </div>
+                    `;
+                });
+
+                if (currentPosPlayers.length < limit) {
+                    const emptySlotsCount = limit - currentPosPlayers.length;
+                    for (let s = 0; s < emptySlotsCount; s++) {
+                        slotsHTML += `<div class="player-tag" style="background:#f8fafc; border:1px dashed #cbd5e1; color:#94a3b8; justify-content:center; font-style:italic; font-size:0.75rem;">Vazio</div>`;
+                    }
+                }
+
+                positionsHTML += `
+                    <div class="position-group">
+                        <div class="position-label">
+                            <span>${pos}</span>
+                            <span>${currentPosPlayers.length}/${limit}</span>
+                        </div>
+                        <div class="slots">${slotsHTML}</div>
+                    </div>
+                `;
+            });
+
+            card.innerHTML = headerHTML + positionsHTML;
+            grid.appendChild(card);
+        });
+    }
+
+    function updateTeamName(teamId, newName) {
+        const team = teams.find(t => t.id === teamId);
+        if (team) team.name = newName;
+        applyFilters(); // Atualiza os nomes nos dropdowns de escolha da pesquisa
+    }
+
+    function togglePosFilter(pos, buttonElement) {
+        if (selectedPosition === pos) {
+            selectedPosition = "";
+            buttonElement.classList.remove('active');
+        } else {
+            document.querySelectorAll('.btn-pos-filter').forEach(btn => btn.classList.remove('active'));
+            selectedPosition = pos;
+            buttonElement.classList.add('active');
+        }
+        applyFilters();
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = "";
+        document.getElementById('countryFilter').value = "";
+        selectedPosition = "";
+        document.querySelectorAll('.btn-pos-filter').forEach(btn => btn.classList.remove('active'));
+        applyFilters();
+    }
+
+    function applyFilters() {
+        renderSearchList();
+    }
+
+    function renderSearchList() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const countryFilter = document.getElementById('countryFilter').value;
+        const listContainer = document.getElementById('playerList');
+        listContainer.innerHTML = '';
+
+        const filtered = playersDatabase.filter(player => {
+            const matchesText = player.name.toLowerCase().includes(query);
+            const matchesCountry = countryFilter === "" || player.country === countryFilter;
+            const matchesPos = selectedPosition === "" || player.pos === selectedPosition;
+            return matchesText && matchesCountry && matchesPos;
+        });
+
+        filtered.forEach(player => {
+            const isAssigned = teams.some(t => t.players.some(p => p.id === player.id));
+
+            const item = document.createElement('div');
+            item.className = `search-item ${isAssigned ? 'disabled-player' : ''}`;
+
+            let dropdownOptions = `<option value="">Escolha um Time...</option>`;
+            teams.forEach(t => {
+                dropdownOptions += `<option value="${t.id}">${t.name}</option>`;
+            });
+
+            let blockReason = "";
+            if (isAssigned) {
+                blockReason = `<span class="blocked-msg">Já Escolhido</span>`;
+            }
+
+            item.innerHTML = `
+                <div class="search-item-info">
+                    <span class="search-item-name">${player.name}</span>
+                    <span class="pos-badge ${player.pos}">${player.pos}</span>
+                </div>
+                <div class="search-item-meta" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>🌍 ${player.country}</span>
+                    ${blockReason}
+                </div>
+                <div class="actions-area">
+                    <select class="select-team-dropdown" id="selectTeam-${player.id}">
+                        ${dropdownOptions}
+                    </select>
+                    <button class="add-btn" onclick="addPlayerToTeam(${player.id})">➕</button>
+                </div>
+            `;
+
+            listContainer.appendChild(item);
+        });
+    }
+
+    function addPlayerToTeam(playerId) {
+        const dropdown = document.getElementById(`selectTeam-${playerId}`);
+        if (!dropdown) return;
+        
+        const teamId = parseInt(dropdown.value);
+
+        if (!teamId) {
+            alert('Por favor, selecione uma equipe válida no menu lateral.');
+            return;
+        }
+
+        const player = playersDatabase.find(p => p.id === playerId);
+        const team = teams.find(t => t.id === teamId);
+
+        if (!player || !team) return;
+
+        if (team.players.length >= TOTAL_SLOTS) {
+            alert(`A equipe "${team.name}" já atingiu o limite máximo de ${TOTAL_SLOTS} jogadores.`);
+            return;
+        }
+
+        const currentPosCount = team.players.filter(p => p.pos === player.pos).length;
+        if (currentPosCount >= LIMITS[player.pos]) {
+            alert(`Limite esgotado! A equipe "${team.name}" já tem o máximo de ${LIMITS[player.pos]} jogadores na posição ${player.pos}.`);
+            return;
+        }
+
+        if (team.countriesSelected.has(player.country)) {
+            alert(`Bloqueio de Nacionalidade! A equipe "${team.name}" já possui um jogador do país: ${player.country}. Só é permitido um jogador por país.`);
+            return;
+        }
+
+        team.players.push(player);
+        team.countriesSelected.add(player.country);
+
+        renderTeams();
+        renderSearchList();
+    }
+
+    function removePlayer(teamId, playerId) {
+        const team = teams.find(t => t.id === teamId);
+        if (!team) return;
+
+        const playerIndex = team.players.findIndex(p => p.id === playerId);
+        if (playerIndex > -1) {
+            const player = team.players[playerIndex];
+            team.countriesSelected.delete(player.country);
+            team.players.splice(playerIndex, 1);
+        }
+
+        renderTeams();
+        renderSearchList();
+    }
+
+    function saveDraft() {
+        const dataToSave = teams.map(t => ({
+            id: t.id,
+            name: t.name,
+            playerIds: t.players.map(p => p.id)
+        }));
+        localStorage.setItem('wc2026_draft_professional', JSON.stringify(dataToSave));
+        alert('Progresso do draft salvo localmente com sucesso!');
+    }
+
+    function loadDraft() {
+        const rawData = localStorage.getItem('wc2026_draft_professional');
+        if (!rawData) {
+            alert('Nenhum histórico de draft salvo foi encontrado.');
+            return;
+        }
+
+        try {
+            const savedTeams = JSON.parse(rawData);
+            initTeams();
+
+            savedTeams.forEach(savedTeam => {
+                const team = teams.find(t => t.id === savedTeam.id);
+                if (team) {
+                    team.name = savedTeam.name;
+                    savedTeam.playerIds.forEach(pId => {
+                        const player = playersDatabase.find(p => p.id === pId);
+                        if (player) {
+                            team.players.push(player);
+                            team.countriesSelected.add(player.country);
+                        }
+                    });
+                }
+            });
+
+            renderTeams();
+            renderSearchList();
+            alert('Progresso carregado com sucesso!');
+        } catch (e) {
+            alert('Erro ao carregar os dados. O arquivo salvo pode estar corrompido.');
+        }
+    }
+
+    function clearDraft() {
+        if (confirm('Tem certeza de que deseja limpar todo o draft atual? Essa ação não apagará seus dados salvos no navegador, a menos que você clique em Salvar depois.')) {
+            initTeams();
+            renderTeams();
+            renderSearchList();
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    // Inicialização unificada do sistema
+    generateDatabase();
+    initTeams();
+    renderTeams();
+    applyFilters();
+</script>
+</body>
+</html>
